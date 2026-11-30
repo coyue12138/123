@@ -1,0 +1,65 @@
+     # 1. FP32 batch=1
+     yolo export model=yolov10b.pt format=openvino quantize=32 batch=1        
+     Rename-Item yolov10b_openvino_model yolov10b_fp32_b1_model                  
+     # 2. FP16 batch=8    
+     yolo export model=yolov10b.pt format=openvino quantize=16 batch=8
+     Rename-Item yolov10b_openvino_model yolov10b_fp16_b8_model         
+          
+     # 3. INT8 batch=1(需要校准数据,产物文件夹名带 int8)
+     yolo export model=yolov10b.pt format=openvino quantize=8 batch=1
+     data=coco8.yaml
+     Rename-Item yolov10b_int8_openvino_model yolov10b_int8_b1_model
+
+     # 4. INT8 batch=8
+     yolo export model=yolov10b.pt format=openvino quantize=8 batch=8
+     data=coco8.yaml
+     Rename-Item yolov10b_int8_openvino_model yolovol10b_int8_b8_model
+
+https://docs.ultralytics.com/integrations/openvino/#int8-quantization
+
+
+性能测试：
+
+CPU
+FP32 组
+     benchmark_app -m yolov10b_fp32_b1_model\yolov10b.xml -d CPU -hint latency -niter 100 | Tee-Object fp32_b1_cpu_latency.txt
+     benchmark_app -m yolov10b_fp32_b1_model\yolov10b.xml -d CPU -hint throughput -niter 100 | Tee-Object fp32_b1_cpu_throughput.txt
+     benchmark_app -m yolov10b_fp32_b8_model\yolov10b.xml -d CPU -hint latency -niter 100 | Tee-Object fp32_b8_cpu_latency.txt
+     benchmark_app -m yolov10b_fp32_b8_model\yolov10b.xml -d CPU -hint throughput -niter 100 | Tee-Object fp32_b8_cpu_throughput.txt
+
+GPU
+FP32 组
+     benchmark_app -m yolov10b_fp32_b1_model\yolov10b.xml -d GPU -hint latency -niter 100 | Tee-Object fp32_b1_gpu_latency.txt
+     benchmark_app -m yolov10b_fp32_b1_model\yolov10b.xml -d GPU -hint throughput -niter 100 | Tee-Object fp32_b1_gpu_throughput.txt
+     benchmark_app -m yolov10b_fp32_b8_model\yolov10b.xml -d GPU -hint latency -niter 100 | Tee-Object fp32_b8_gpu_latency.txt
+     benchmark_app -m yolov10b_fp32_b8_model\yolov10b.xml -d GPU -hint throughput -niter 100 | Tee-Object fp32_b8_gpu_throughput.txt
+
+CPU
+     FP16 组
+     benchmark_app -m yolov10b_fp16_b1_model\yolov10b.xml -d CPU -hint latency -niter 100 | Tee-Object fp16_b1_cpu_latency.txt
+     benchmark_app -m yolov10b_fp16_b1_model\yolov10b.xml -d CPU -hint throughput -niter 100 | Tee-Object fp16_b1_cpu_throughput.txt
+     benchmark_app -m yolov10b_fp16_b8_model\yolov10b.xml -d CPU -hint latency -niter 100 | Tee-Object fp16_b8_cpu_latency.txt
+     benchmark_app -m yolov10b_fp16_b8_model\yolov10b.xml -d CPU -hint throughput -niter 100 | Tee-Object fp16_b8_cpu_throughput.txt
+
+
+GPU
+     FP16 组
+     benchmark_app -m yolov10b_fp16_b1_model\yolov10b.xml -d GPU -hint latency -niter 100 | Tee-Object fp16_b1_gpu_latency.txt
+     benchmark_app -m yolov10b_fp16_b1_model\yolov10b.xml -d GPU -hint throughput -niter 100 | Tee-Object fp16_b1_gpu_throughput.txt
+     benchmark_app -m yolov10b_fp16_b8_model\yolov10b.xml -d GPU -hint latency -niter 100 | Tee-Object fp16_b8_gpu_latency.txt
+     benchmark_app -m yolov10b_fp16_b8_model\yolov10b.xml -d GPU -hint throughput -niter 100 | Tee-Object fp16_b8_gpu_throughput.txt
+
+
+CPU
+     INT8 组
+     benchmark_app -m yolov10b_int8_b1_model\yolov10b.xml -d CPU -hint latency -niter 100 | Tee-Object int8_b1_cpu_latency.txt
+     benchmark_app -m yolov10b_int8_b1_model\yolov10b.xml -d CPU -hint throughput -niter 100 | Tee-Object int8_b1_cpu_throughput.txt
+     benchmark_app -m yolov10b_int8_b8_model\yolov10b.xml -d CPU -hint latency -niter 100 | Tee-Object int8_b8_cpu_latency.txt
+     benchmark_app -m yolov10b_int8_b8_model\yolov10b.xml -d CPU -hint throughput -niter 100 | Tee-Object int8_b8_cpu_throughput.txt
+
+GPU
+     INT8 组
+     benchmark_app -m yolov10b_int8_b1_model\yolov10b.xml -d GPU -hint latency -niter 100 | Tee-Object int8_b1_gpu_latency.txt
+     benchmark_app -m yolov10b_int8_b1_model\yolov10b.xml -d GPU -hint throughput -niter 100 | Tee-Object int8_b1_gpu_throughput.txt
+     benchmark_app -m yolov10b_int8_b8_model\yolov10b.xml -d GPU -hint latency -niter 100 | Tee-Object int8_b8_gpu_latency.txt
+     benchmark_app -m yolov10b_int8_b8_model\yolov10b.xml -d GPU -hint throughput -niter 100 | Tee-Object int8_b8_gpu_throughput.txt
