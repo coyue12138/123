@@ -86,7 +86,7 @@ ul.findings li{margin:6px 0;font-size:15px}
 </table>
 
 <h2>三、关键发现</h2>
-<ul class="findings"><li>同配置(FP32 b1)下单帧延迟:核显 62ms vs CPU 135ms,核显快 2.2 倍</li><li>最快单张延迟:INT8 b8 @ GPU = 26.3 ms/张(均摊)</li><li>最高吞吐:INT8 b1 @ CPU = 47.5 FPS</li><li>核显吞吐:INT8 37.1 FPS vs FP32 14.5 FPS(量化提速 2.55 倍)</li><li>核显吞吐:FP16 14.5 FPS vs FP32 14.5 FPS(半精度提速 1.00 倍)</li><li>batch 价值(核显 FP32):b8 吞吐 14.5 FPS vs b1 吞吐 14.5 FPS</li><li>核显能效(FP16 b8):2.54 FPS/W(功耗 6 W)</li></ul>
+<ul class="findings"><li>同配置(FP32 b1)下单帧延迟:核显 62ms vs CPU 135ms,核显快 2.2 倍</li><li>最快单张延迟:INT8 b8 @ GPU = 26.3 ms/张(均摊)</li><li>最高吞吐:INT8 b1 @ CPU = 47.5 FPS</li><li>核显吞吐:INT8 37.1 FPS vs FP32 14.5 FPS(量化提速 2.55 倍)</li><li>核显吞吐:FP16 14.5 FPS vs FP32 14.5 FPS(半精度提速 1.00 倍)</li><li>batch 价值(核显 FP32):b8 吞吐 14.5 FPS vs b1 吞吐 14.5 FPS</li><li>核显能效(FP16 b8):1.74 FPS/W(功耗 8 W)</li></ul>
 
 <h2>四、汇总矩阵</h2>
 <p class="note">延迟单位 ms/批(b8 已附均摊 ms/张);吞吐单位 FPS;功耗为对应测试窗口 HWiNFO 均值</p>
@@ -140,10 +140,10 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>155.51</td>
       <td>14.51</td>
       <td>11.08</td>
-      <td>94.08</td>
-      <td>0.12</td>
-      <td>6.13</td>
-      <td>2.37</td>
+      <td>109.69</td>
+      <td>0.10</td>
+      <td>8.26</td>
+      <td>1.76</td>
     </tr>
     <tr>
       <th>FP16</th>
@@ -157,10 +157,10 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>154.06</td>
       <td>14.51</td>
       <td>11.04</td>
-      <td>74.19</td>
-      <td>0.15</td>
-      <td>5.72</td>
-      <td>2.54</td>
+      <td>108.34</td>
+      <td>0.10</td>
+      <td>8.34</td>
+      <td>1.74</td>
     </tr>
     <tr>
       <th>INT8</th>
@@ -174,10 +174,10 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>47.38</td>
       <td>37.06</td>
       <td>38.17</td>
-      <td>58.88</td>
-      <td>0.65</td>
-      <td>4.78</td>
-      <td>7.75</td>
+      <td>113.44</td>
+      <td>0.34</td>
+      <td>9.55</td>
+      <td>3.88</td>
     </tr>
   </tbody>
 </table>
@@ -213,9 +213,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>134.54</td>
       <td>184.04</td>
       <td>7.36</td>
-      <td>40.84</td>
+      <td>90.86</td>
       <td>None</td>
-      <td>0.18</td>
+      <td>0.08</td>
       <td>fp16_b1_cpu_latency</td>
       <td></td>
     </tr>
@@ -229,9 +229,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>59.95</td>
       <td>71.56</td>
       <td>16.28</td>
-      <td>0.49</td>
-      <td>8.60</td>
-      <td>33.22</td>
+      <td>5.69</td>
+      <td>72.30</td>
+      <td>2.86</td>
       <td>fp16_b1_gpu_latency</td>
       <td></td>
     </tr>
@@ -245,9 +245,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>1217.30</td>
       <td>1326.64</td>
       <td>6.53</td>
-      <td>85.37</td>
+      <td>102.63</td>
       <td>None</td>
-      <td>0.08</td>
+      <td>0.06</td>
       <td>fp16_b8_cpu_latency</td>
       <td></td>
     </tr>
@@ -261,9 +261,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>542.61</td>
       <td>574.47</td>
       <td>14.52</td>
-      <td>5.47</td>
-      <td>64.50</td>
-      <td>2.65</td>
+      <td>8.24</td>
+      <td>95.30</td>
+      <td>1.76</td>
       <td>fp16_b8_gpu_latency</td>
       <td></td>
     </tr>
@@ -277,9 +277,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>141.91</td>
       <td>188.92</td>
       <td>6.98</td>
-      <td>27.56</td>
+      <td>39.47</td>
       <td>None</td>
-      <td>0.25</td>
+      <td>0.18</td>
       <td>fp32_b1_cpu_latency</td>
       <td></td>
     </tr>
@@ -293,9 +293,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>62.20</td>
       <td>88.36</td>
       <td>15.77</td>
-      <td>2.05</td>
-      <td>27.10</td>
-      <td>7.69</td>
+      <td>8.25</td>
+      <td>99.40</td>
+      <td>1.91</td>
       <td>fp32_b1_gpu_latency</td>
       <td></td>
     </tr>
@@ -309,9 +309,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>1235.26</td>
       <td>1431.76</td>
       <td>6.44</td>
-      <td>88.07</td>
+      <td>103.58</td>
       <td>None</td>
-      <td>0.07</td>
+      <td>0.06</td>
       <td>fp32_b8_cpu_latency</td>
       <td></td>
     </tr>
@@ -325,9 +325,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>542.91</td>
       <td>608.67</td>
       <td>14.52</td>
-      <td>6.02</td>
-      <td>70.70</td>
-      <td>2.41</td>
+      <td>8.27</td>
+      <td>95.40</td>
+      <td>1.76</td>
       <td>fp32_b8_gpu_latency</td>
       <td></td>
     </tr>
@@ -341,9 +341,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>33.94</td>
       <td>55.08</td>
       <td>28.39</td>
-      <td>37.47</td>
+      <td>82.77</td>
       <td>None</td>
-      <td>0.76</td>
+      <td>0.34</td>
       <td>int8_b1_cpu_latency</td>
       <td></td>
     </tr>
@@ -357,9 +357,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>27.19</td>
       <td>32.38</td>
       <td>34.98</td>
-      <td>0.98</td>
-      <td>13.60</td>
-      <td>35.69</td>
+      <td>7.13</td>
+      <td>74.80</td>
+      <td>4.91</td>
       <td>int8_b1_gpu_latency</td>
       <td></td>
     </tr>
@@ -373,9 +373,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>371.52</td>
       <td>467.21</td>
       <td>21.13</td>
-      <td>54.43</td>
+      <td>101.02</td>
       <td>None</td>
-      <td>0.39</td>
+      <td>0.21</td>
       <td>int8_b8_cpu_latency</td>
       <td></td>
     </tr>
@@ -389,9 +389,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>212.76</td>
       <td>241.22</td>
       <td>36.23</td>
-      <td>5.01</td>
-      <td>49.80</td>
-      <td>7.23</td>
+      <td>8.99</td>
+      <td>91.00</td>
+      <td>4.03</td>
       <td>int8_b8_gpu_latency</td>
       <td></td>
     </tr>
@@ -405,9 +405,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>361.79</td>
       <td>483.50</td>
       <td>13.45</td>
-      <td>33.84</td>
+      <td>116.68</td>
       <td>None</td>
-      <td>0.40</td>
+      <td>0.12</td>
       <td>fp16_b1_cpu_throughput</td>
       <td></td>
     </tr>
@@ -421,9 +421,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>1031.14</td>
       <td>1129.84</td>
       <td>14.68</td>
-      <td>0.93</td>
-      <td>12.70</td>
-      <td>15.79</td>
+      <td>6.56</td>
+      <td>82.10</td>
+      <td>2.24</td>
       <td>fp16_b1_gpu_throughput</td>
       <td></td>
     </tr>
@@ -437,9 +437,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>3570.40</td>
       <td>5735.75</td>
       <td>11.04</td>
-      <td>74.19</td>
+      <td>108.34</td>
       <td>None</td>
-      <td>0.15</td>
+      <td>0.10</td>
       <td>fp16_b8_cpu_throughput</td>
       <td></td>
     </tr>
@@ -453,9 +453,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>2173.49</td>
       <td>2358.47</td>
       <td>14.51</td>
-      <td>5.72</td>
-      <td>67.90</td>
-      <td>2.54</td>
+      <td>8.34</td>
+      <td>97.40</td>
+      <td>1.74</td>
       <td>fp16_b8_gpu_throughput</td>
       <td></td>
     </tr>
@@ -469,9 +469,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>369.48</td>
       <td>464.30</td>
       <td>13.23</td>
-      <td>29.77</td>
+      <td>105.28</td>
       <td>None</td>
-      <td>0.44</td>
+      <td>0.13</td>
       <td>fp32_b1_cpu_throughput</td>
       <td></td>
     </tr>
@@ -485,9 +485,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>1043.95</td>
       <td>1146.79</td>
       <td>14.51</td>
-      <td>0.93</td>
-      <td>14.60</td>
-      <td>15.60</td>
+      <td>5.80</td>
+      <td>84.60</td>
+      <td>2.50</td>
       <td>fp32_b1_gpu_throughput</td>
       <td></td>
     </tr>
@@ -501,9 +501,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>3544.69</td>
       <td>5231.76</td>
       <td>11.08</td>
-      <td>94.08</td>
+      <td>109.69</td>
       <td>None</td>
-      <td>0.12</td>
+      <td>0.10</td>
       <td>fp32_b8_cpu_throughput</td>
       <td></td>
     </tr>
@@ -517,9 +517,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>2171.60</td>
       <td>2309.19</td>
       <td>14.51</td>
-      <td>6.13</td>
-      <td>74.20</td>
-      <td>2.37</td>
+      <td>8.26</td>
+      <td>98.60</td>
+      <td>1.76</td>
       <td>fp32_b8_gpu_throughput</td>
       <td></td>
     </tr>
@@ -533,9 +533,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>104.18</td>
       <td>153.70</td>
       <td>47.55</td>
-      <td>27.04</td>
+      <td>51.08</td>
       <td>None</td>
-      <td>1.76</td>
+      <td>0.93</td>
       <td>int8_b1_cpu_throughput</td>
       <td>int8_b1_cpu_throughput 功耗文件按时间顺序推断对应</td>
     </tr>
@@ -549,9 +549,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>776.18</td>
       <td>888.21</td>
       <td>37.44</td>
-      <td>1.08</td>
-      <td>14.50</td>
-      <td>34.67</td>
+      <td>5.09</td>
+      <td>86.60</td>
+      <td>7.36</td>
       <td>int8_b1_gpu_throughput</td>
       <td></td>
     </tr>
@@ -565,9 +565,9 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>1039.19</td>
       <td>1635.22</td>
       <td>38.17</td>
-      <td>58.88</td>
+      <td>113.44</td>
       <td>None</td>
-      <td>0.65</td>
+      <td>0.34</td>
       <td>int8_b8_cpu_throughput</td>
       <td></td>
     </tr>
@@ -581,22 +581,85 @@ ul.findings li{margin:6px 0;font-size:15px}
       <td>849.90</td>
       <td>953.98</td>
       <td>37.06</td>
-      <td>4.78</td>
-      <td>48.40</td>
-      <td>7.75</td>
+      <td>9.55</td>
+      <td>97.50</td>
+      <td>3.88</td>
       <td>int8_b8_gpu_throughput</td>
       <td></td>
     </tr>
   </tbody>
 </table>
 
-<h2>六、说明与备注</h2>
+<h2>六、统计方法</h2>
+<table class="dataframe tbl">
+  <thead>
+    <tr style="text-align: center;">
+      <th>项目</th>
+      <th>统计方式/依据</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>性能工具</td>
+      <td>OpenVINO 官方 benchmark_app(随 openvino pip 包安装)</td>
+    </tr>
+    <tr>
+      <td>迭代协议</td>
+      <td>每组 -niter 100(100 次迭代);预热由 benchmark_app 自动完成;输入为随机数据,不含预处理/后处理</td>
+    </tr>
+    <tr>
+      <td>延迟口径</td>
+      <td>-api sync -hint latency:单请求同步执行,读数为单帧提交→返回的完整时间;b1 模型读数即单张延迟</td>
+    </tr>
+    <tr>
+      <td>吞吐口径</td>
+      <td>-api async -hint throughput:多请求流水线满载,读数为每秒完成帧数;async 模式下的 Latency 行含排队时间,不作为延迟指标使用</td>
+    </tr>
+    <tr>
+      <td>b8 换算规则</td>
+      <td>b8 模型每次推理处理 8 张:延迟均摊(ms/张)= 批延迟 ÷ 8;吞吐(FPS)已按张计,无需换算;b1 与 b8 的延迟读数不可直接互比</td>
+    </tr>
+    <tr>
+      <td>精度说明</td>
+      <td>FP32/FP16/INT8 均由 yolov10b.pt 经 ultralytics yolo export 导出为 OpenVINO IR;INT8 为 PTQ 量化,coco8(8 张)校准</td>
+    </tr>
+    <tr>
+      <td>功耗采集工具</td>
+      <td>HWiNFO64,约 2 秒/采样点,读 RAPL 传感器:GPU 测试取 GT 核心功率域,CPU 测试取 CPU 封装功率域</td>
+    </tr>
+    <tr>
+      <td>功耗负载窗口(GPU)</td>
+      <td>仅统计 GPU 总占用率 &gt; 30% 的采样点。阈值敏感性验证:b8 长测试(28~62 样本)在 20/30/50% 三档阈值下结果偏差 &lt; 5%,30% 合理;b1 短测试(2~6 样本)受 2 秒采样粒度限制,阈值敏感,功耗仅供量级参考</td>
+    </tr>
+    <tr>
+      <td>功耗负载窗口(CPU)</td>
+      <td>仅统计最大单线程占用率 &gt; 50% 的采样点。不使用 CPU 总占用率过滤,因其分母为 20 逻辑线程,而延迟模式仅启用 8 线程,总占用率天然 ~25-40%,会误滤真实测试样本(已实测验证)</td>
+    </tr>
+    <tr>
+      <td>能耗/能效计算</td>
+      <td>单张能耗(J)= 功耗均值(W) ÷ 吞吐(FPS);能效比(FPS/W)= 吞吐 ÷ 功耗均值</td>
+    </tr>
+    <tr>
+      <td>数据清洗</td>
+      <td>HWiNFO CSV 剔除表头重复行与设备名行(按 Date 列格式校验);个别文件存在传感器列数变化(如 504→505 列),以 on_bad_lines=skip 剔除坏行</td>
+    </tr>
+    <tr>
+      <td>文件名归一化</td>
+      <td>b1_cpu_throughput.CSV 按缺失对应关系推断为 int8_b1_cpu_throughput;fp32_b8_gpu_throughpu.CSV 为笔误文件名,按 fp32_b8_gpu_throughput 处理</td>
+    </tr>
+    <tr>
+      <td>结果表示</td>
+      <td>延迟报告中位数已按用户要求改为均值+最大值;最大值用于评估最坏情况(P99 近似于 Max,样本量 100 时两者接近)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>七、说明与备注</h2>
 <ul class="findings">
-<li>延迟口径 = benchmark_app -api sync -hint latency;吞吐口径 = -api async -hint throughput;各 100 次迭代。</li>
-<li>b8 模型的延迟为"8 张一批"的批延迟,均摊单张 = 批延迟 ÷ 8,两类延迟不可直接互比。</li>
-<li>INT8 为 coco8(8 张)校准的 PTQ 量化,精度需另行用 yolo val 验证。</li>
-<li>功耗为测试期间 HWiNFO 采样的均值:GPU 测试取"GT 核心功率",CPU 测试取"CPU 封装功率"。</li>
-<li>int8_b1_cpu_throughput 的功耗文件名不完整(b1_cpu_throughput.CSV),按缺失对应关系推断匹配,已在明细中标注。</li>
 <li>输入为随机数据,不含预处理/后处理耗时;结果只反映纯推理性能。</li>
+<li>INT8 为 coco8(8 张)校准的 PTQ 量化,速度可信,精度需另行用 yolo val 验证。</li>
+<li>报告延迟字段按需求仅展示均值与最大值(中位数/最小值见原始 txt)。</li>
+<li>阈值敏感性:GPU 负载窗口 30% 阈值经 20/30/50% 三档验证,b8 长测试偏差 &lt;5%;b1 短测试采样点少,功耗与占用数据仅供量级参考。</li>
+<li>int8_b1_cpu_throughput 的功耗文件名不完整,按缺失对应关系推断匹配,已在明细中标注。</li>
 </ul>
 </body></html>
