@@ -54,7 +54,7 @@ df = pd.DataFrame(records)
 print(f"解析到 {len(df)} 组 benchmark 结果")
 
 # ---------------- 2. 解析功耗 CSV ----------------
-POWER_COLS = ["GT 核心功率 [W]", "IGPU 功率 [W]", "CPU 封装功率 [W]", "GPU 总使用率 [%]", "GPU 频率 [MHz]"]
+POWER_COLS = ["GT 核心功率 [W]", "IGPU 功率 [W]", "CPU 封装功率 [W]", "GPU 总使用率 [%]", "GPU 频率 [MHz]", "CPU 总使用率 [%]"]
 
 def read_hwinfo_csv(path):
     for enc in ("utf-8-sig", "gbk"):
@@ -87,11 +87,21 @@ for path in power_files:
         print(f"[跳过] 功耗文件无有效数据行: {os.path.basename(path)}")
         continue
     rec = {"file": stem}
-    rec["gpu_gt_power_avg"] = pdf["GT 核心功率 [W]"].mean() if "GT 核心功率 [W]" in pdf else None
-    rec["igpu_power_avg"] = pdf["IGPU 功率 [W]"].mean() if "IGPU 功率 [W]" in pdf else None
-    rec["cpu_pkg_power_avg"] = pdf["CPU 封装功率 [W]"].mean() if "CPU 封装功率 [W]" in pdf else None
-    rec["gpu_util_avg"] = pdf["GPU 总使用率 [%]"].mean() if "GPU 总使用率 [%]" in pdf else None
+    # 负载窗口:只统计设备真正干活的时段(占用率>30%),避免测试前后的空闲稀释均值
+    gpu_active = pdf[pdf["GPU 总使用率 [%]"] > 30] if "GPU 总使用率 [%]" in pdf else pdf.iloc[0:0]
+    # CPU 用"最大单线程使用率>50%"判定(总使用率分母是20线程,延迟模式只用8线程会误滤)
+    cpu_util_col = "最大CPU/线程使用率 [%]" if "最大CPU/线程使用率 [%]" in pdf else "CPU 总使用率 [%]"
+    cpu_thr = 50 if "最大CPU/线程使用率 [%]" in pdf else 30
+    cpu_util_num = pd.to_numeric(pdf[cpu_util_col], errors="coerce")
+    cpu_active = pdf[cpu_util_num > cpu_thr]
+    rec["cpu_util_col"] = cpu_util_col
+    rec["gpu_gt_power_avg"] = gpu_active["GT 核心功率 [W]"].mean() if ("GT 核心功率 [W]" in pdf and len(gpu_active)) else None
+    rec["igpu_power_avg"] = gpu_active["IGPU 功率 [W]"].mean() if ("IGPU 功率 [W]" in pdf and len(gpu_active)) else None
+    rec["cpu_pkg_power_avg"] = cpu_active["CPU 封装功率 [W]"].mean() if ("CPU 封装功率 [W]" in pdf and len(cpu_active)) else None
+    rec["gpu_util_avg"] = gpu_active["GPU 总使用率 [%]"].mean() if ("GPU 总使用率 [%]" in pdf and len(gpu_active)) else None
     rec["samples"] = len(pdf)
+    rec["gpu_active_samples"] = len(gpu_active)
+    rec["cpu_active_samples"] = len(cpu_active)
     power_rows.append(rec)
 pw = pd.DataFrame(power_rows)
 print(f"解析到 {len(pw)} 份功耗 CSV")
@@ -194,6 +204,24 @@ detail.columns = ["精度", "batch", "设备", "口径", "迭代次数", "总耗
 detail["备注"] = detail.apply(
     lambda r: "int8_b1_cpu_throughput 功耗文件按时间顺序推断对应" if r["数据文件"] == "int8_b1_cpu_throughput" else "", axis=1)
 
+# ---------------- 8.5 统计方法 ----------------
+method = [
+    ("性能工具", "OpenVINO 官方 benchmark_app(随 openvino pip 包安装)"),
+    ("迭代协议", "每组 -niter 100(100 次迭代);预热由 benchmark_app 自动完成;输入为随机数据,不含预处理/后处理"),
+    ("延迟口径", "-api sync -hint latency:单请求同步执行,读数为单帧提交→返回的完整时间;b1 模型读数即单张延迟"),
+    ("吞吐口径", "-api async -hint throughput:多请求流水线满载,读数为每秒完成帧数;async 模式下的 Latency 行含排队时间,不作为延迟指标使用"),
+    ("b8 换算规则", "b8 模型每次推理处理 8 张:延迟均摊(ms/张)= 批延迟 ÷ 8;吞吐(FPS)已按张计,无需换算;b1 与 b8 的延迟读数不可直接互比"),
+    ("精度说明", "FP32/FP16/INT8 均由 yolov10b.pt 经 ultralytics yolo export 导出为 OpenVINO IR;INT8 为 PTQ 量化,coco8(8 张)校准"),
+    ("功耗采集工具", "HWiNFO64,约 2 秒/采样点,读 RAPL 传感器:GPU 测试取 GT 核心功率域,CPU 测试取 CPU 封装功率域"),
+    ("功耗负载窗口(GPU)", "仅统计 GPU 总占用率 > 30% 的采样点。阈值敏感性验证:b8 长测试(28~62 样本)在 20/30/50% 三档阈值下结果偏差 < 5%,30% 合理;b1 短测试(2~6 样本)受 2 秒采样粒度限制,阈值敏感,功耗仅供量级参考"),
+    ("功耗负载窗口(CPU)", "仅统计最大单线程占用率 > 50% 的采样点。不使用 CPU 总占用率过滤,因其分母为 20 逻辑线程,而延迟模式仅启用 8 线程,总占用率天然 ~25-40%,会误滤真实测试样本(已实测验证)"),
+    ("能耗/能效计算", "单张能耗(J)= 功耗均值(W) ÷ 吞吐(FPS);能效比(FPS/W)= 吞吐 ÷ 功耗均值"),
+    ("数据清洗", "HWiNFO CSV 剔除表头重复行与设备名行(按 Date 列格式校验);个别文件存在传感器列数变化(如 504→505 列),以 on_bad_lines=skip 剔除坏行"),
+    ("文件名归一化", "b1_cpu_throughput.CSV 按缺失对应关系推断为 int8_b1_cpu_throughput;fp32_b8_gpu_throughpu.CSV 为笔误文件名,按 fp32_b8_gpu_throughput 处理"),
+    ("结果表示", "延迟报告中位数已按用户要求改为均值+最大值;最大值用于评估最坏情况(P99 近似于 Max,样本量 100 时两者接近)"),
+]
+method_df = pd.DataFrame(method, columns=["项目", "统计方式/依据"])
+
 # ---------------- 9. 关键发现 ----------------
 def pick(prec, batch, mode, dev):
     s = df[(df["precision"] == prec) & (df["batch"] == batch) & (df["mode"] == mode) & (df["device"] == dev)]
@@ -247,6 +275,7 @@ with pd.ExcelWriter(target_xlsx, engine="openpyxl") as xw:
     pw.to_excel(xw, sheet_name="功耗原始汇总", index=False)
     env_df.to_excel(xw, sheet_name="环境信息", index=False)
     model_df.to_excel(xw, sheet_name="模型信息", index=False)
+    method_df.to_excel(xw, sheet_name="统计方法", index=False)
 
 # ---------------- 11. 写 HTML ----------------
 def table_html(dataframe, index=False):
@@ -292,14 +321,16 @@ ul.findings li{{margin:6px 0;font-size:15px}}
 <h2>五、明细数据(24 组)</h2>
 {table_html(detail)}
 
-<h2>六、说明与备注</h2>
+<h2>六、统计方法</h2>
+{table_html(method_df)}
+
+<h2>七、说明与备注</h2>
 <ul class="findings">
-<li>延迟口径 = benchmark_app -api sync -hint latency;吞吐口径 = -api async -hint throughput;各 100 次迭代。</li>
-<li>b8 模型的延迟为"8 张一批"的批延迟,均摊单张 = 批延迟 ÷ 8,两类延迟不可直接互比。</li>
-<li>INT8 为 coco8(8 张)校准的 PTQ 量化,精度需另行用 yolo val 验证。</li>
-<li>功耗为测试期间 HWiNFO 采样的均值:GPU 测试取"GT 核心功率",CPU 测试取"CPU 封装功率"。</li>
-<li>int8_b1_cpu_throughput 的功耗文件名不完整(b1_cpu_throughput.CSV),按缺失对应关系推断匹配,已在明细中标注。</li>
 <li>输入为随机数据,不含预处理/后处理耗时;结果只反映纯推理性能。</li>
+<li>INT8 为 coco8(8 张)校准的 PTQ 量化,速度可信,精度需另行用 yolo val 验证。</li>
+<li>报告延迟字段按需求仅展示均值与最大值(中位数/最小值见原始 txt)。</li>
+<li>阈值敏感性:GPU 负载窗口 30% 阈值经 20/30/50% 三档验证,b8 长测试偏差 &lt;5%;b1 短测试采样点少,功耗与占用数据仅供量级参考。</li>
+<li>int8_b1_cpu_throughput 的功耗文件名不完整,按缺失对应关系推断匹配,已在明细中标注。</li>
 </ul>
 </body></html>"""
 

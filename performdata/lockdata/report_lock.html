@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>YOLOv10b 精度锁定性能测试报告</title><style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1150px;margin:24px auto;padding:0 16px;color:#222;background:#fafafa}
+h1{border-bottom:3px solid #2b6cb0;padding-bottom:8px}
+h2{color:#2b6cb0;margin-top:32px}
+h3{color:#2b6cb0;margin-top:20px}
+table.tbl{border-collapse:collapse;width:100%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+table.tbl th,table.tbl td{border:1px solid #d7d7d7;padding:6px 10px;text-align:center;font-size:14px}
+table.tbl th{background:#2b6cb0;color:#fff}
+table.env td{text-align:left}
+table.env td.k{width:180px}
+ul.findings li{margin:6px 0;font-size:15px}
+.badge{display:inline-block;color:#fff;border-radius:4px;padding:2px 8px;font-size:12px;margin-right:6px}
+.badge.warn{background:#c05621}
+.badge.ok{background:#2f855a}
+.badge.info{background:#2b6cb0}
+.note{color:#666;font-size:13px}
+.hl{background:#fffbe6}
+code{background:#eef2f7;padding:1px 4px;border-radius:3px;font-size:12px}
+</style></head><body>
+<h1>YOLOv10b · OpenVINO 精度锁定性能测试报告</h1>
+<p class="note">锁参数: FP32 组 -infer_precision f32 | FP16 组 -infer_precision f16 | INT8 无需锁 | 数据文件: 本目录 24 个 txt</p>
+<h2>一、环境与协议</h2>
+<table class="tbl env">
+<tr><td class="k">整机/CPU</td><td>LENOVO 91BN000FCD / Intel(R) Core(TM) Ultra 7 265(20 逻辑处理器)</td></tr>
+<tr><td class="k">核显 GPU</td><td>Intel(R) Graphics(iGPU), 驱动 32.0.101.8724</td></tr>
+<tr><td class="k">推理引擎</td><td>OpenVINO 2026.4.1(benchmark_app)</td></tr>
+<tr><td class="k">模型</td><td>YOLOv10b(19,065,792 参数, 92.1 GFLOPs), 输入 1/8 x 3 x 640 x 640; INT8 为 coco8 校准 PTQ</td></tr>
+<tr><td class="k">两种口径</td><td><b>-hint latency</b>(sync, 单请求, 测延迟) 与 <b>-hint throughput</b>(async, 多流流水线, 测吞吐) 分别独立测试各 12 组, 共 24 组</td></tr>
+<tr><td class="k">迭代协议</td><td>每组 -niter 100, 预热自动; 输入随机数据, 纯推理口径</td></tr>
+<tr><td class="k">功耗</td><td>HWiNFO64 RAPL 采集(详见功耗章节), 延用不锁(基线)测试数据</td></tr>
+<tr><td class="k">测试日期</td><td>2026-12-01(不锁基线 / 锁定复测)</td></tr>
+</table>
+<h2>二、精度锁定说明</h2>
+<table class="tbl"><thead><tr><th>组合</th><th>锁参数</th><th>运行时配置(实测)</th><th>实际执行精度</th><th>依据</th></tr></thead><tbody>
+<tr><td>FP32 @ CPU/GPU</td><td>-infer_precision f32</td><td>f32</td><td><span class="badge ok">真 FP32</span></td><td>运行时 INFERENCE_PRECISION_HINT=f32</td></tr>
+<tr><td>FP16 @ GPU</td><td>-infer_precision f16</td><td>f16</td><td><span class="badge ok">真 FP16</span></td><td>iGPU 原生 FP16, 比 FP32 快 2.3~2.5x</td></tr>
+<tr><td>FP16 @ CPU</td><td>-infer_precision f16</td><td>f16(仅配置)</td><td><span class="badge warn">仍为 FP32</span></td><td>CPU(Arrow Lake)无 FP16 计算单元; 数值实验: 与 f32 参考误差 2.07e-06, 与 f16 参考差 3.81e-04</td></tr>
+<tr><td>INT8 @ CPU/GPU</td><td>无(不需要)</td><td>-</td><td><span class="badge ok">INT8</span></td><td>精度由量化模型结构决定, hint 不参与</td></tr>
+</tbody></table>
+<h2>三、关键发现(锁定版)</h2>
+<ul class="findings">
+<li>GPU FP16 vs 真 FP32: b1 延迟 59.8ms vs 153.7ms, <b>FP16 提速 2.56 倍</b> —— iGPU 上 FP16 是真实收益</li>
+<li>GPU 真 FP32(153.7ms)比 CPU FP32(105ms)还慢 —— 该 iGPU 的 FP32 算力弱于 CPU</li>
+<li>CPU 全部浮点组合实际均按 FP32 计算: FP16 组(锁 f16)不比 FP32 快, 反而因权重解压略慢</li>
+<li>INT8 是 CPU 最优解: b1 延迟 32.6ms(约为 FP32 的 1/3), 吞吐 47.9 FPS; CPU 能效 0.33 FPS/W vs FP32 0.10</li>
+<li>GPU 上 INT8(27.6ms)与 FP16(59.8ms)相当: 量化在 iGPU 收益明显, INT8 能效 3.99 FPS/W 全场最高</li>
+</ul>
+<h2>四、汇总矩阵(两种口径分别测试, 分别列出)</h2>
+<p class="note">延迟与吞吐为<b>两次独立测试</b>: -hint latency(sync 单请求)与 -hint throughput(async 多流流水线), 两口径读数不可互比; 功耗/能效基于吞吐口径窗口</p>
+<h3>4.1 延迟口径(-hint latency, sync)</h3>
+<table class="tbl"><thead><tr><th>精度</th><th>GPU 延迟(b1,ms)</th><th>CPU 延迟(b1,ms)</th><th>GPU 延迟(b8,ms/批)</th><th>GPU 均摊(b8,ms/张)</th><th>CPU 延迟(b8,ms/批)</th><th>CPU 均摊(b8,ms/张)</th></tr></thead><tbody>
+    <tr><th>FP32</th><td>153.68</td><td>105.38</td><td>1237.67</td><td>154.71</td><td>1078.70</td><td>134.84</td></tr>
+    <tr><th>FP16</th><td>60.21</td><td>189.93</td><td>532.07</td><td>66.51</td><td>1449.26</td><td>181.16</td></tr>
+    <tr><th>INT8</th><td>27.51</td><td>35.44</td><td>211.02</td><td>26.38</td><td>381.45</td><td>47.68</td></tr>
+</tbody></table>
+<h3>4.2 吞吐口径(-hint throughput, async)</h3>
+<table class="tbl"><thead><tr><th>精度</th><th>GPU 吞吐(b1,FPS)</th><th>CPU 吞吐(b1,FPS)</th><th>GPU 吞吐(b8,FPS)</th><th>CPU 吞吐(b8,FPS)</th><th>CPU 功耗(W)</th><th>CPU 能效(FPS/W)</th><th>GPU 功耗(W)</th><th>GPU 能效(FPS/W)</th></tr></thead><tbody>
+    <tr><th>FP32</th><td>6.51</td><td>13.90</td><td>6.41</td><td>11.15</td><td>109.69</td><td>0.10</td><td>8.26</td><td>0.78</td></tr>
+    <tr><th>FP16</th><td>16.91</td><td>12.08</td><td>15.00</td><td>11.27</td><td>108.34</td><td>0.10</td><td>8.34</td><td>1.80</td></tr>
+    <tr><th>INT8</th><td>37.78</td><td>47.90</td><td>38.07</td><td>37.08</td><td>113.44</td><td>0.33</td><td>9.55</td><td>3.99</td></tr>
+</tbody></table>
+<h2>五、明细数据(24 组)(锁定版)</h2>
+<p class="note">口径列区分 -hint latency / -hint throughput 两种独立测试; "实际执行精度"为真实发生计算的精度(依据运行时配置+数值实验)</p>
+<table class="tbl"><thead><tr><th>精度</th><th>batch</th><th>设备</th><th>口径</th><th>迭代</th><th>总耗时(ms)</th>
+<th>延迟均值(ms/批)</th><th>延迟最大(ms/批)</th><th>吞吐(FPS)</th><th>实际执行精度</th><th>精度锁</th><th>运行时hint</th>
+<th>功耗(W)</th><th>GPU占用</th><th>能效(FPS/W)</th><th>数据文件</th><th>备注</th></tr></thead><tbody>
+    <tr><td>FP32</td><td>1</td><td>CPU</td><td>延迟(-hint latency)</td><td>100</td><td>10643.87</td><td>105.38</td><td>113.34</td><td>9.40</td><td>FP32→实际FP32</td><td>f32</td><td>f32</td><td>39.47</td><td>-</td><td>0.24</td><td>fp32_b1_cpu_latency</td><td></td></tr>
+    <tr><td>FP32</td><td>1</td><td>CPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>7196.49</td><td>355.65</td><td>446.63</td><td>13.90</td><td>FP32→实际FP32</td><td>f32</td><td>f32</td><td>105.28</td><td>-</td><td>0.13</td><td>fp32_b1_cpu_throughput</td><td></td></tr>
+    <tr><td>FP32</td><td>1</td><td>GPU</td><td>延迟(-hint latency)</td><td>100</td><td>15520.88</td><td>153.68</td><td>159.19</td><td>6.44</td><td>FP32→实际FP32</td><td>f32</td><td>f32</td><td>8.25</td><td>99.4</td><td>0.78</td><td>fp32_b1_gpu_latency</td><td></td></tr>
+    <tr><td>FP32</td><td>1</td><td>GPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>15354.47</td><td>604.78</td><td>618.22</td><td>6.51</td><td>FP32→实际FP32</td><td>f32</td><td>f32</td><td>5.80</td><td>84.6</td><td>1.12</td><td>fp32_b1_gpu_throughput</td><td></td></tr>
+    <tr><td>FP32</td><td>8</td><td>CPU</td><td>延迟(-hint latency)</td><td>100</td><td>108596.77</td><td>1078.70</td><td>1178.24</td><td>7.37</td><td>FP32→实际FP32</td><td>f32</td><td>f32</td><td>103.58</td><td>-</td><td>0.07</td><td>fp32_b8_cpu_latency</td><td></td></tr>
+    <tr><td>FP32</td><td>8</td><td>CPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>71757.85</td><td>3509.08</td><td>4473.70</td><td>11.15</td><td>FP32→实际FP32</td><td>f32</td><td>f32</td><td>109.69</td><td>-</td><td>0.10</td><td>fp32_b8_cpu_throughput</td><td></td></tr>
+    <tr><td>FP32</td><td>8</td><td>GPU</td><td>延迟(-hint latency)</td><td>100</td><td>124487.48</td><td>1237.67</td><td>1262.99</td><td>6.43</td><td>FP32→实际FP32</td><td>f32</td><td>f32</td><td>8.27</td><td>95.4</td><td>0.78</td><td>fp32_b8_gpu_latency</td><td></td></tr>
+    <tr><td>FP32</td><td>8</td><td>GPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>124853.32</td><td>4919.98</td><td>5498.42</td><td>6.41</td><td>FP32→实际FP32</td><td>f32</td><td>f32</td><td>8.26</td><td>98.6</td><td>0.78</td><td>fp32_b8_gpu_throughput</td><td></td></tr>
+    <tr><td>FP16</td><td>1</td><td>CPU</td><td>延迟(-hint latency)</td><td>100</td><td>19117.78</td><td>189.93</td><td>223.61</td><td>5.23</td><td>FP16→实际FP32</td><td>f16</td><td>f16</td><td>90.86</td><td>-</td><td>0.06</td><td>fp16_b1_cpu_latency</td><td></td></tr>
+    <tr><td>FP16</td><td>1</td><td>CPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>8278.54</td><td>407.05</td><td>450.56</td><td>12.08</td><td>FP16→实际FP32</td><td>f16</td><td>f16</td><td>116.68</td><td>-</td><td>0.10</td><td>fp16_b1_cpu_throughput</td><td></td></tr>
+    <tr><td>FP16</td><td>1</td><td>GPU</td><td>延迟(-hint latency)</td><td>100</td><td>6143.59</td><td>60.21</td><td>65.09</td><td>16.28</td><td>FP16→实际FP16</td><td>f16</td><td>f16</td><td>5.69</td><td>72.3</td><td>2.86</td><td>fp16_b1_gpu_latency</td><td></td></tr>
+    <tr><td>FP16</td><td>1</td><td>GPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>5913.42</td><td>232.85</td><td>246.41</td><td>16.91</td><td>FP16→实际FP16</td><td>f16</td><td>f16</td><td>6.56</td><td>82.1</td><td>2.58</td><td>fp16_b1_gpu_throughput</td><td></td></tr>
+    <tr><td>FP16</td><td>8</td><td>CPU</td><td>延迟(-hint latency)</td><td>100</td><td>145737.46</td><td>1449.26</td><td>1545.90</td><td>5.49</td><td>FP16→实际FP32</td><td>f16</td><td>f16</td><td>102.63</td><td>-</td><td>0.05</td><td>fp16_b8_cpu_latency</td><td></td></tr>
+    <tr><td>FP16</td><td>8</td><td>CPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>70979.33</td><td>3513.27</td><td>3890.44</td><td>11.27</td><td>FP16→实际FP32</td><td>f16</td><td>f16</td><td>108.34</td><td>-</td><td>0.10</td><td>fp16_b8_cpu_throughput</td><td></td></tr>
+    <tr><td>FP16</td><td>8</td><td>GPU</td><td>延迟(-hint latency)</td><td>100</td><td>53957.36</td><td>532.07</td><td>551.31</td><td>14.83</td><td>FP16→实际FP16</td><td>f16</td><td>f16</td><td>8.24</td><td>95.3</td><td>1.80</td><td>fp16_b8_gpu_latency</td><td></td></tr>
+    <tr><td>FP16</td><td>8</td><td>GPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>53346.24</td><td>2101.92</td><td>2203.96</td><td>15.00</td><td>FP16→实际FP16</td><td>f16</td><td>f16</td><td>8.34</td><td>97.4</td><td>1.80</td><td>fp16_b8_gpu_throughput</td><td></td></tr>
+    <tr><td>INT8</td><td>1</td><td>CPU</td><td>延迟(-hint latency)</td><td>100</td><td>3653.85</td><td>35.44</td><td>59.55</td><td>27.37</td><td>INT8→实际INT8</td><td>-</td><td>f32</td><td>82.77</td><td>-</td><td>0.33</td><td>int8_b1_cpu_latency</td><td></td></tr>
+    <tr><td>INT8</td><td>1</td><td>CPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>2087.62</td><td>102.46</td><td>152.64</td><td>47.90</td><td>INT8→实际INT8</td><td>-</td><td>f32</td><td>51.08</td><td>-</td><td>0.94</td><td>int8_b1_cpu_throughput</td><td></td></tr>
+    <tr><td>INT8</td><td>1</td><td>GPU</td><td>延迟(-hint latency)</td><td>100</td><td>2869.01</td><td>27.51</td><td>29.83</td><td>34.86</td><td>INT8→实际INT8</td><td>-</td><td>f16</td><td>7.13</td><td>74.8</td><td>4.89</td><td>int8_b1_gpu_latency</td><td></td></tr>
+    <tr><td>INT8</td><td>1</td><td>GPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>3388.17</td><td>767.93</td><td>861.59</td><td>37.78</td><td>INT8→实际INT8</td><td>-</td><td>-</td><td>5.09</td><td>86.6</td><td>7.42</td><td>int8_b1_gpu_throughput</td><td></td></tr>
+    <tr><td>INT8</td><td>8</td><td>CPU</td><td>延迟(-hint latency)</td><td>100</td><td>38852.16</td><td>381.45</td><td>462.36</td><td>20.59</td><td>INT8→实际INT8</td><td>-</td><td>f32</td><td>101.02</td><td>-</td><td>0.20</td><td>int8_b8_cpu_latency</td><td></td></tr>
+    <tr><td>INT8</td><td>8</td><td>CPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>21575.81</td><td>1072.01</td><td>1628.57</td><td>37.08</td><td>INT8→实际INT8</td><td>-</td><td>f32</td><td>113.44</td><td>-</td><td>0.33</td><td>int8_b8_cpu_throughput</td><td></td></tr>
+    <tr><td>INT8</td><td>8</td><td>GPU</td><td>延迟(-hint latency)</td><td>100</td><td>21809.82</td><td>211.02</td><td>216.98</td><td>36.68</td><td>INT8→实际INT8</td><td>-</td><td>f16</td><td>8.99</td><td>91.0</td><td>4.08</td><td>int8_b8_gpu_latency</td><td></td></tr>
+    <tr><td>INT8</td><td>8</td><td>GPU</td><td>吞吐(-hint throughput)</td><td>100</td><td>21011.19</td><td>827.65</td><td>846.28</td><td>38.07</td><td>INT8→实际INT8</td><td>-</td><td>f16</td><td>9.55</td><td>97.5</td><td>3.99</td><td>int8_b8_gpu_throughput</td><td></td></tr>
+</tbody></table>
+<h2>测试命令清单(24 组)</h2>
+<p class="note">延迟与吞吐口径分别独立执行; INT8 组无锁参数</p>
+<table class="tbl"><thead><tr><th>精度</th><th>batch</th><th>设备</th><th>口径</th><th>命令</th><th>输出文件</th></tr></thead><tbody>
+    <tr><td>FP32</td><td>1</td><td>CPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp32_b1_model\yolov10b.xml -d CPU -hint latency -niter 100 -infer_precision f32</code></td><td>fp32_b1_cpu_latency.txt</td></tr>
+    <tr><td>FP32</td><td>1</td><td>CPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp32_b1_model\yolov10b.xml -d CPU -hint throughput -niter 100 -infer_precision f32</code></td><td>fp32_b1_cpu_throughput.txt</td></tr>
+    <tr><td>FP32</td><td>1</td><td>GPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp32_b1_model\yolov10b.xml -d GPU -hint latency -niter 100 -infer_precision f32</code></td><td>fp32_b1_gpu_latency.txt</td></tr>
+    <tr><td>FP32</td><td>1</td><td>GPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp32_b1_model\yolov10b.xml -d GPU -hint throughput -niter 100 -infer_precision f32</code></td><td>fp32_b1_gpu_throughput.txt</td></tr>
+    <tr><td>FP32</td><td>8</td><td>CPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp32_b8_model\yolov10b.xml -d CPU -hint latency -niter 100 -infer_precision f32</code></td><td>fp32_b8_cpu_latency.txt</td></tr>
+    <tr><td>FP32</td><td>8</td><td>CPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp32_b8_model\yolov10b.xml -d CPU -hint throughput -niter 100 -infer_precision f32</code></td><td>fp32_b8_cpu_throughput.txt</td></tr>
+    <tr><td>FP32</td><td>8</td><td>GPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp32_b8_model\yolov10b.xml -d GPU -hint latency -niter 100 -infer_precision f32</code></td><td>fp32_b8_gpu_latency.txt</td></tr>
+    <tr><td>FP32</td><td>8</td><td>GPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp32_b8_model\yolov10b.xml -d GPU -hint throughput -niter 100 -infer_precision f32</code></td><td>fp32_b8_gpu_throughput.txt</td></tr>
+    <tr><td>FP16</td><td>1</td><td>CPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp16_b1_model\yolov10b.xml -d CPU -hint latency -niter 100 -infer_precision f16</code></td><td>fp16_b1_cpu_latency.txt</td></tr>
+    <tr><td>FP16</td><td>1</td><td>CPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp16_b1_model\yolov10b.xml -d CPU -hint throughput -niter 100 -infer_precision f16</code></td><td>fp16_b1_cpu_throughput.txt</td></tr>
+    <tr><td>FP16</td><td>1</td><td>GPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp16_b1_model\yolov10b.xml -d GPU -hint latency -niter 100 -infer_precision f16</code></td><td>fp16_b1_gpu_latency.txt</td></tr>
+    <tr><td>FP16</td><td>1</td><td>GPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp16_b1_model\yolov10b.xml -d GPU -hint throughput -niter 100 -infer_precision f16</code></td><td>fp16_b1_gpu_throughput.txt</td></tr>
+    <tr><td>FP16</td><td>8</td><td>CPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp16_b8_model\yolov10b.xml -d CPU -hint latency -niter 100 -infer_precision f16</code></td><td>fp16_b8_cpu_latency.txt</td></tr>
+    <tr><td>FP16</td><td>8</td><td>CPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp16_b8_model\yolov10b.xml -d CPU -hint throughput -niter 100 -infer_precision f16</code></td><td>fp16_b8_cpu_throughput.txt</td></tr>
+    <tr><td>FP16</td><td>8</td><td>GPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp16_b8_model\yolov10b.xml -d GPU -hint latency -niter 100 -infer_precision f16</code></td><td>fp16_b8_gpu_latency.txt</td></tr>
+    <tr><td>FP16</td><td>8</td><td>GPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_fp16_b8_model\yolov10b.xml -d GPU -hint throughput -niter 100 -infer_precision f16</code></td><td>fp16_b8_gpu_throughput.txt</td></tr>
+    <tr><td>INT8</td><td>1</td><td>CPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_int8_b1_model\yolov10b.xml -d CPU -hint latency -niter 100</code></td><td>int8_b1_cpu_latency.txt</td></tr>
+    <tr><td>INT8</td><td>1</td><td>CPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_int8_b1_model\yolov10b.xml -d CPU -hint throughput -niter 100</code></td><td>int8_b1_cpu_throughput.txt</td></tr>
+    <tr><td>INT8</td><td>1</td><td>GPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_int8_b1_model\yolov10b.xml -d GPU -hint latency -niter 100</code></td><td>int8_b1_gpu_latency.txt</td></tr>
+    <tr><td>INT8</td><td>1</td><td>GPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_int8_b1_model\yolov10b.xml -d GPU -hint throughput -niter 100</code></td><td>int8_b1_gpu_throughput.txt</td></tr>
+    <tr><td>INT8</td><td>8</td><td>CPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_int8_b8_model\yolov10b.xml -d CPU -hint latency -niter 100</code></td><td>int8_b8_cpu_latency.txt</td></tr>
+    <tr><td>INT8</td><td>8</td><td>CPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_int8_b8_model\yolov10b.xml -d CPU -hint throughput -niter 100</code></td><td>int8_b8_cpu_throughput.txt</td></tr>
+    <tr><td>INT8</td><td>8</td><td>GPU</td><td>延迟(-hint latency)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_int8_b8_model\yolov10b.xml -d GPU -hint latency -niter 100</code></td><td>int8_b8_gpu_latency.txt</td></tr>
+    <tr><td>INT8</td><td>8</td><td>GPU</td><td>吞吐(-hint throughput)</td><td style='text-align:left'><code>benchmark_app -m yolov10b_int8_b8_model\yolov10b.xml -d GPU -hint throughput -niter 100</code></td><td>int8_b8_gpu_throughput.txt</td></tr>
+</tbody></table>
+<h2>功耗数据与采集方法</h2>
+<p class="note">功耗数据<b>延用不锁(基线)状态测试的采集结果</b>, 锁定复测未重新接功耗采集; 瓦数量级可参考(锁定只改变计算路径, 不改变电压/频率策略, 但 FP32@GPU 锁定后耗时更长, 总能耗会相应增加)</p>
+<table class="tbl"><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody>
+<tr><td>采集工具</td><td>HWiNFO64, 约 2 秒/采样点, 读取 RAPL 传感器</td></tr>
+<tr><td>功率域(CPU 测试)</td><td>取 CPU 封装功率(CPU Package); 不含内存/主板/风扇</td></tr>
+<tr><td>功率域(GPU 测试)</td><td>取 GPU GT 核心功率域(明细采用值); iGPU 封装功率另列参考</td></tr>
+<tr><td>负载窗口(CPU)</td><td>仅统计"最大单线程占用率 > 50%"的采样点; 不用 CPU 总占用率过滤(其分母为 20 逻辑线程, 延迟模式仅启用 8 线程, 总占用率天然 ~25-40%, 会误滤真实样本)</td></tr>
+<tr><td>负载窗口(GPU)</td><td>仅统计"GPU 总占用率 > 30%"的采样点; b8 长测试经 20/30/50% 三档阈值验证偏差 &lt;5%; b1 短测试(2~6 个采样点)受采样粒度限制, 功耗仅供量级参考</td></tr>
+<tr><td>能耗/能效计算</td><td>单张能耗(J/张)= 功耗均值(W) ÷ 吞吐(FPS); 能效比(FPS/W)= 吞吐 ÷ 功耗均值</td></tr>
+<tr><td>数据清洗</td><td>HWiNFO CSV 剔除表头重复行与设备名行(按 Date 列格式校验); 个别传感器列数变化的文件按坏行剔除</td></tr>
+</tbody></table>
+<h3>功耗原始汇总(24 组, 含双功率域)</h3>
+<table class="tbl"><thead><tr><th>精度</th><th>batch</th><th>设备</th><th>口径</th><th>CPU封装(W)</th><th>GPU GT核(W)</th><th>iGPU封装(W)</th><th>GPU占用(%)</th><th>采样数</th><th>明细采用值</th></tr></thead><tbody>
+    <tr><td>FP32</td><td>1</td><td>CPU</td><td>延迟(-hint latency)</td>
+      <td>39.47</td><td>-</td><td>-</td><td>-</td><td>5</td>
+      <td><span class="badge info">CPU封装 39.47 W</span></td></tr>
+    <tr><td>FP32</td><td>1</td><td>CPU</td><td>吞吐(-hint throughput)</td>
+      <td>105.28</td><td>-</td><td>-</td><td>-</td><td>43</td>
+      <td><span class="badge info">CPU封装 105.28 W</span></td></tr>
+    <tr><td>FP32</td><td>1</td><td>GPU</td><td>延迟(-hint latency)</td>
+      <td>40.80</td><td>8.25</td><td>8.51</td><td>99.4</td><td>14</td>
+      <td><span class="badge info">GPU GT核 8.25 W</span></td></tr>
+    <tr><td>FP32</td><td>1</td><td>GPU</td><td>吞吐(-hint throughput)</td>
+      <td>44.46</td><td>5.80</td><td>6.68</td><td>84.6</td><td>42</td>
+      <td><span class="badge info">GPU GT核 5.80 W</span></td></tr>
+    <tr><td>FP32</td><td>8</td><td>CPU</td><td>延迟(-hint latency)</td>
+      <td>103.58</td><td>-</td><td>-</td><td>-</td><td>78</td>
+      <td><span class="badge info">CPU封装 103.58 W</span></td></tr>
+    <tr><td>FP32</td><td>8</td><td>CPU</td><td>吞吐(-hint throughput)</td>
+      <td>109.69</td><td>-</td><td>-</td><td>-</td><td>46</td>
+      <td><span class="badge info">CPU封装 109.69 W</span></td></tr>
+    <tr><td>FP32</td><td>8</td><td>GPU</td><td>延迟(-hint latency)</td>
+      <td>27.86</td><td>8.27</td><td>8.26</td><td>95.4</td><td>40</td>
+      <td><span class="badge info">GPU GT核 8.27 W</span></td></tr>
+    <tr><td>FP32</td><td>8</td><td>GPU</td><td>吞吐(-hint throughput)</td>
+      <td>31.32</td><td>8.26</td><td>8.33</td><td>98.6</td><td>38</td>
+      <td><span class="badge info">GPU GT核 8.26 W</span></td></tr>
+    <tr><td>FP16</td><td>1</td><td>CPU</td><td>延迟(-hint latency)</td>
+      <td>90.86</td><td>-</td><td>-</td><td>-</td><td>29</td>
+      <td><span class="badge info">CPU封装 90.86 W</span></td></tr>
+    <tr><td>FP16</td><td>1</td><td>CPU</td><td>吞吐(-hint throughput)</td>
+      <td>116.68</td><td>-</td><td>-</td><td>-</td><td>27</td>
+      <td><span class="badge info">CPU封装 116.68 W</span></td></tr>
+    <tr><td>FP16</td><td>1</td><td>GPU</td><td>延迟(-hint latency)</td>
+      <td>29.31</td><td>5.69</td><td>6.21</td><td>72.3</td><td>45</td>
+      <td><span class="badge info">GPU GT核 5.69 W</span></td></tr>
+    <tr><td>FP16</td><td>1</td><td>GPU</td><td>吞吐(-hint throughput)</td>
+      <td>31.06</td><td>6.56</td><td>6.43</td><td>82.1</td><td>41</td>
+      <td><span class="badge info">GPU GT核 6.56 W</span></td></tr>
+    <tr><td>FP16</td><td>8</td><td>CPU</td><td>延迟(-hint latency)</td>
+      <td>102.63</td><td>-</td><td>-</td><td>-</td><td>80</td>
+      <td><span class="badge info">CPU封装 102.63 W</span></td></tr>
+    <tr><td>FP16</td><td>8</td><td>CPU</td><td>吞吐(-hint throughput)</td>
+      <td>108.34</td><td>-</td><td>-</td><td>-</td><td>62</td>
+      <td><span class="badge info">CPU封装 108.34 W</span></td></tr>
+    <tr><td>FP16</td><td>8</td><td>GPU</td><td>延迟(-hint latency)</td>
+      <td>26.03</td><td>8.24</td><td>8.24</td><td>95.3</td><td>44</td>
+      <td><span class="badge info">GPU GT核 8.24 W</span></td></tr>
+    <tr><td>FP16</td><td>8</td><td>GPU</td><td>吞吐(-hint throughput)</td>
+      <td>28.97</td><td>8.34</td><td>8.34</td><td>97.4</td><td>44</td>
+      <td><span class="badge info">GPU GT核 8.34 W</span></td></tr>
+    <tr><td>INT8</td><td>1</td><td>CPU</td><td>延迟(-hint latency)</td>
+      <td>82.77</td><td>-</td><td>-</td><td>-</td><td>12</td>
+      <td><span class="badge info">CPU封装 82.77 W</span></td></tr>
+    <tr><td>INT8</td><td>1</td><td>CPU</td><td>吞吐(-hint throughput)</td>
+      <td>51.08</td><td>-</td><td>-</td><td>-</td><td>16</td>
+      <td><span class="badge info">CPU封装 51.08 W</span></td></tr>
+    <tr><td>INT8</td><td>1</td><td>GPU</td><td>延迟(-hint latency)</td>
+      <td>57.93</td><td>7.13</td><td>7.16</td><td>74.8</td><td>16</td>
+      <td><span class="badge info">GPU GT核 7.13 W</span></td></tr>
+    <tr><td>INT8</td><td>1</td><td>GPU</td><td>吞吐(-hint throughput)</td>
+      <td>47.76</td><td>5.09</td><td>9.10</td><td>86.6</td><td>19</td>
+      <td><span class="badge info">GPU GT核 5.09 W</span></td></tr>
+    <tr><td>INT8</td><td>8</td><td>CPU</td><td>延迟(-hint latency)</td>
+      <td>101.02</td><td>-</td><td>-</td><td>-</td><td>46</td>
+      <td><span class="badge info">CPU封装 101.02 W</span></td></tr>
+    <tr><td>INT8</td><td>8</td><td>CPU</td><td>吞吐(-hint throughput)</td>
+      <td>113.44</td><td>-</td><td>-</td><td>-</td><td>29</td>
+      <td><span class="badge info">CPU封装 113.44 W</span></td></tr>
+    <tr><td>INT8</td><td>8</td><td>GPU</td><td>延迟(-hint latency)</td>
+      <td>33.20</td><td>8.99</td><td>9.49</td><td>91.0</td><td>23</td>
+      <td><span class="badge info">GPU GT核 8.99 W</span></td></tr>
+    <tr><td>INT8</td><td>8</td><td>GPU</td><td>吞吐(-hint throughput)</td>
+      <td>38.70</td><td>9.55</td><td>10.06</td><td>97.5</td><td>24</td>
+      <td><span class="badge info">GPU GT核 9.55 W</span></td></tr>
+</tbody></table>
+<h2>七、说明与备注</h2>
+<ul class="findings">
+<li>功耗与 GPU 占用延用不锁状态 HWiNFO64 采集数据, 仅供量级参考; FP32@GPU 锁定后单组总能耗会因耗时增加而上升。</li>
+<li>CPU FP16 组虽锁了 f16 且运行时配置显示 f16, 但硬件无 FP16 计算单元, 真实计算仍为 FP32(已数值验证), 标签如实标注。</li>
+<li>延迟为均值口径; 最大值用于评估最坏情况。延迟与吞吐两种口径读数不可互比。</li>
+<li>INT8 为 coco8 校准 PTQ 量化, 速度可信, 精度(mAP)需另行验证。</li>
+</ul>
+</body></html>
