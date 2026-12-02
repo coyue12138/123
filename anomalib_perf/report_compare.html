@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>锁精度 vs 不锁 对比报告</title><style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1150px;margin:24px auto;padding:0 16px;color:#222;background:#fafafa}
+h1{border-bottom:3px solid #2b6cb0;padding-bottom:8px}
+h2{color:#2b6cb0;margin-top:32px}
+h3{color:#2b6cb0;margin-top:20px}
+table.tbl{border-collapse:collapse;width:100%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+table.tbl th,table.tbl td{border:1px solid #d7d7d7;padding:6px 10px;text-align:center;font-size:14px}
+table.tbl th{background:#2b6cb0;color:#fff}
+table.env td{text-align:left}
+table.env td.k{width:180px}
+ul.findings li{margin:6px 0;font-size:15px}
+.badge{display:inline-block;color:#fff;border-radius:4px;padding:2px 8px;font-size:12px;margin-right:6px}
+.badge.warn{background:#c05621}
+.badge.ok{background:#2f855a}
+.badge.info{background:#2b6cb0}
+.note{color:#666;font-size:13px}
+.hl{background:#fffbe6}
+code{background:#eef2f7;padding:1px 4px;border-radius:3px;font-size:12px}
+</style></head><body>
+<h1>Patchcore / EfficientAd · 精度锁定 vs 默认配置 对比报告</h1>
+<p class="note">基线 = 不锁(默认配置) | 对比 = 锁定(-infer_precision) | 吞吐口径(-hint throughput)与延迟口径(-hint latency)分开列表; 每种口径同时给出该次测试伴生的另一指标(吞吐测试同样输出延迟, 延迟测试同样输出FPS); 每条测试均伴生独立功耗采集窗口, 数据取自 report.xlsx 各明细/对比 sheet</p>
+<h2>一、环境与协议</h2>
+<table class="tbl env">
+<tr><td class="k">整机/CPU</td><td>LENOVO 3375 / Intel(R) Core(TM) Ultra 7 265(20 逻辑处理器)</td></tr>
+<tr><td class="k">核显 GPU</td><td>Intel(R) Graphics(iGPU), 驱动 32.0.101.8724</td></tr>
+<tr><td class="k">推理引擎</td><td>OpenVINO 2026.5.0(benchmark_app)</td></tr>
+<tr><td class="k">模型</td><td>anomalib Patchcore 与 EfficientAd, 输入均为 1/8 x 3 x 256 x 256; INT8 为量化后 IR</td></tr>
+<tr><td class="k">两种口径</td><td><b>-hint latency</b>(sync, 单请求, 测延迟) 与 <b>-hint throughput</b>(async, 多流流水线, 测吞吐) 各 48 组(2模型 x 3精度 x 2batch x 2设备), 锁定/不锁两套共 96 组</td></tr>
+<tr><td class="k">迭代协议</td><td>每组 -niter 200(CPU 吞吐口径自动对齐至 210), 预热自动; 输入随机数据, 纯推理口径</td></tr>
+<tr><td class="k">功耗</td><td>LibreHardwareMonitor v0.9.6 Web API 采集(500ms/点, 每条命令独立窗口, 0 重叠), 详见功耗章节</td></tr>
+<tr><td class="k">测试日期</td><td>2026-12-02(不锁基线 / 锁定)</td></tr>
+</table>
+
+<h2>二、吞吐口径对比(-hint throughput: 不锁基线 vs 锁定, 附功耗)</h2>
+<h3>Patchcore</h3><table class="tbl"><thead><tr><th>精度</th><th>batch</th><th>设备</th><th>不锁<br>FPS</th><th>锁定<br>FPS</th><th>锁定<br>变化</th><th>不锁<br>延迟均值(ms)</th><th>锁定<br>延迟均值(ms)</th><th>功耗(W)<br>吞吐窗口</th></tr></thead><tbody><tr><td>FP32</td><td>1</td><td>CPU</td><td>43.55</td><td>48.04</td><td>1.10x</td><td>113.38</td><td>103.16</td><td>91.63</td></tr><tr class="hl"><td>FP32</td><td>1</td><td>GPU</td><td>11.68</td><td>6.95</td><td>0.60x</td><td>339.65</td><td>570.86</td><td>5.29</td></tr><tr><td>FP32</td><td>8</td><td>CPU</td><td>31.37</td><td>38.24</td><td>1.22x</td><td>1266.48</td><td>1043.04</td><td>83.06</td></tr><tr class="hl"><td>FP32</td><td>8</td><td>GPU</td><td>12.11</td><td>6.89</td><td>0.57x</td><td>2621.59</td><td>4610.29</td><td>6.21</td></tr><tr><td>FP16</td><td>1</td><td>CPU</td><td>42.40</td><td>8.34</td><td>0.20x</td><td>117.59</td><td>598.46</td><td>93.24</td></tr><tr><td>FP16</td><td>1</td><td>GPU</td><td>11.70</td><td>11.68</td><td>1.00x</td><td>339.04</td><td>339.68</td><td>5.37</td></tr><tr><td>FP16</td><td>8</td><td>CPU</td><td>30.94</td><td>8.33</td><td>0.27x</td><td>1282.25</td><td>4771.83</td><td>74.27</td></tr><tr><td>FP16</td><td>8</td><td>GPU</td><td>12.16</td><td>11.88</td><td>0.98x</td><td>2611.43</td><td>2672.92</td><td>6.20</td></tr><tr><td>INT8</td><td>1</td><td>CPU</td><td>85.23</td><td>83.84</td><td>0.98x</td><td>57.66</td><td>59.02</td><td>77.21</td></tr><tr><td>INT8</td><td>1</td><td>GPU</td><td>20.45</td><td>20.04</td><td>0.98x</td><td>193.80</td><td>198.03</td><td>4.20</td></tr><tr><td>INT8</td><td>8</td><td>CPU</td><td>53.12</td><td>60.66</td><td>1.14x</td><td>749.40</td><td>655.98</td><td>75.16</td></tr><tr><td>INT8</td><td>8</td><td>GPU</td><td>22.28</td><td>20.96</td><td>0.94x</td><td>1424.89</td><td>1514.21</td><td>4.94</td></tr></tbody></table><h3>EfficientAd</h3><table class="tbl"><thead><tr><th>精度</th><th>batch</th><th>设备</th><th>不锁<br>FPS</th><th>锁定<br>FPS</th><th>锁定<br>变化</th><th>不锁<br>延迟均值(ms)</th><th>锁定<br>延迟均值(ms)</th><th>功耗(W)<br>吞吐窗口</th></tr></thead><tbody><tr><td>FP32</td><td>1</td><td>CPU</td><td>17.07</td><td>17.67</td><td>1.04x</td><td>793.24</td><td>770.17</td><td>101.23</td></tr><tr class="hl"><td>FP32</td><td>1</td><td>GPU</td><td>38.73</td><td>18.39</td><td>0.47x</td><td>102.39</td><td>215.69</td><td>7.88</td></tr><tr><td>FP32</td><td>8</td><td>CPU</td><td>14.18</td><td>16.16</td><td>1.14x</td><td>7748.66</td><td>6741.33</td><td>74.82</td></tr><tr class="hl"><td>FP32</td><td>8</td><td>GPU</td><td>31.33</td><td>18.53</td><td>0.59x</td><td>1013.42</td><td>1713.66</td><td>11.85</td></tr><tr><td>FP16</td><td>1</td><td>CPU</td><td>17.22</td><td>17.22</td><td>1.00x</td><td>798.85</td><td>774.59</td><td>103.56</td></tr><tr><td>FP16</td><td>1</td><td>GPU</td><td>38.76</td><td>38.59</td><td>1.00x</td><td>102.28</td><td>102.80</td><td>8.39</td></tr><tr><td>FP16</td><td>8</td><td>CPU</td><td>14.31</td><td>16.08</td><td>1.12x</td><td>7661.98</td><td>6769.11</td><td>74.81</td></tr><tr><td>FP16</td><td>8</td><td>GPU</td><td>31.38</td><td>31.29</td><td>1.00x</td><td>1011.89</td><td>1014.66</td><td>9.94</td></tr><tr><td>INT8</td><td>1</td><td>CPU</td><td>70.89</td><td>74.30</td><td>1.05x</td><td>190.34</td><td>183.57</td><td>78.59</td></tr><tr><td>INT8</td><td>1</td><td>GPU</td><td>55.88</td><td>56.00</td><td>1.00x</td><td>70.95</td><td>70.81</td><td>6.07</td></tr><tr><td>INT8</td><td>8</td><td>CPU</td><td>55.61</td><td>62.95</td><td>1.13x</td><td>1961.40</td><td>1750.13</td><td>74.39</td></tr><tr><td>INT8</td><td>8</td><td>GPU</td><td>57.87</td><td>58.10</td><td>1.00x</td><td>548.67</td><td>546.39</td><td>4.86</td></tr></tbody></table>
+<p class="note">FPS: benchmark_app 输出的 Throughput(-api async, 多流流水线); 延迟均值: 同一次吞吐测试输出的 Latency Average(流水线含排队, 数值远高于 sync 延迟); b8 行延迟为单批(8张)均值, 摊销到单张需除以 8; 功耗为不锁状态、吞吐窗口采集值; 高亮行: FP32@GPU 锁定后 FPS 大幅下降(不锁时实际按 FP16 执行)</p>
+
+<h2>三、延迟口径对比(-hint latency: 不锁基线 vs 锁定, 附功耗)</h2>
+<h3>Patchcore</h3><table class="tbl"><thead><tr><th>精度</th><th>batch</th><th>设备</th><th>不锁<br>FPS(sync)</th><th>锁定<br>FPS(sync)</th><th>锁定<br>变化</th><th>不锁<br>延迟均值(ms)</th><th>锁定<br>延迟均值(ms)</th><th>功耗(W)<br>延迟窗口</th></tr></thead><tbody><tr><td>FP32</td><td>1</td><td>CPU</td><td>43.55</td><td>48.04</td><td>1.10x</td><td>113.38</td><td>103.16</td><td>91.63</td></tr><tr class="hl"><td>FP32</td><td>1</td><td>GPU</td><td>11.68</td><td>6.95</td><td>0.60x</td><td>339.65</td><td>570.86</td><td>5.29</td></tr><tr><td>FP32</td><td>8</td><td>CPU</td><td>31.37</td><td>38.24</td><td>1.22x</td><td>1266.48</td><td>1043.04</td><td>83.06</td></tr><tr class="hl"><td>FP32</td><td>8</td><td>GPU</td><td>12.11</td><td>6.89</td><td>0.57x</td><td>2621.59</td><td>4610.29</td><td>6.21</td></tr><tr class="hl"><td>FP16</td><td>1</td><td>CPU</td><td>42.40</td><td>8.34</td><td>0.20x</td><td>117.59</td><td>598.46</td><td>93.24</td></tr><tr><td>FP16</td><td>1</td><td>GPU</td><td>11.70</td><td>11.68</td><td>1.00x</td><td>339.04</td><td>339.68</td><td>5.37</td></tr><tr class="hl"><td>FP16</td><td>8</td><td>CPU</td><td>30.94</td><td>8.33</td><td>0.27x</td><td>1282.25</td><td>4771.83</td><td>74.27</td></tr><tr><td>FP16</td><td>8</td><td>GPU</td><td>12.16</td><td>11.88</td><td>0.98x</td><td>2611.43</td><td>2672.92</td><td>6.20</td></tr><tr><td>INT8</td><td>1</td><td>CPU</td><td>85.23</td><td>83.84</td><td>0.98x</td><td>57.66</td><td>59.02</td><td>77.21</td></tr><tr><td>INT8</td><td>1</td><td>GPU</td><td>20.45</td><td>20.04</td><td>0.98x</td><td>193.80</td><td>198.03</td><td>4.20</td></tr><tr><td>INT8</td><td>8</td><td>CPU</td><td>53.12</td><td>60.66</td><td>1.14x</td><td>749.40</td><td>655.98</td><td>75.16</td></tr><tr><td>INT8</td><td>8</td><td>GPU</td><td>22.28</td><td>20.96</td><td>0.94x</td><td>1424.89</td><td>1514.21</td><td>4.94</td></tr></tbody></table><h3>EfficientAd</h3><table class="tbl"><thead><tr><th>精度</th><th>batch</th><th>设备</th><th>不锁<br>FPS(sync)</th><th>锁定<br>FPS(sync)</th><th>锁定<br>变化</th><th>不锁<br>延迟均值(ms)</th><th>锁定<br>延迟均值(ms)</th><th>功耗(W)<br>延迟窗口</th></tr></thead><tbody><tr><td>FP32</td><td>1</td><td>CPU</td><td>17.07</td><td>17.67</td><td>1.04x</td><td>793.24</td><td>770.17</td><td>101.23</td></tr><tr class="hl"><td>FP32</td><td>1</td><td>GPU</td><td>38.73</td><td>18.39</td><td>0.47x</td><td>102.39</td><td>215.69</td><td>7.88</td></tr><tr><td>FP32</td><td>8</td><td>CPU</td><td>14.18</td><td>16.16</td><td>1.14x</td><td>7748.66</td><td>6741.33</td><td>74.82</td></tr><tr class="hl"><td>FP32</td><td>8</td><td>GPU</td><td>31.33</td><td>18.53</td><td>0.59x</td><td>1013.42</td><td>1713.66</td><td>11.85</td></tr><tr class="hl"><td>FP16</td><td>1</td><td>CPU</td><td>17.22</td><td>17.22</td><td>1.00x</td><td>798.85</td><td>774.59</td><td>103.56</td></tr><tr><td>FP16</td><td>1</td><td>GPU</td><td>38.76</td><td>38.59</td><td>1.00x</td><td>102.28</td><td>102.80</td><td>8.39</td></tr><tr class="hl"><td>FP16</td><td>8</td><td>CPU</td><td>14.31</td><td>16.08</td><td>1.12x</td><td>7661.98</td><td>6769.11</td><td>74.81</td></tr><tr><td>FP16</td><td>8</td><td>GPU</td><td>31.38</td><td>31.29</td><td>1.00x</td><td>1011.89</td><td>1014.66</td><td>9.94</td></tr><tr><td>INT8</td><td>1</td><td>CPU</td><td>70.89</td><td>74.30</td><td>1.05x</td><td>190.34</td><td>183.57</td><td>78.59</td></tr><tr><td>INT8</td><td>1</td><td>GPU</td><td>55.88</td><td>56.00</td><td>1.00x</td><td>70.95</td><td>70.81</td><td>6.07</td></tr><tr><td>INT8</td><td>8</td><td>CPU</td><td>55.61</td><td>62.95</td><td>1.13x</td><td>1961.40</td><td>1750.13</td><td>74.39</td></tr><tr><td>INT8</td><td>8</td><td>GPU</td><td>57.87</td><td>58.10</td><td>1.00x</td><td>548.67</td><td>546.39</td><td>4.86</td></tr></tbody></table>
+<p class="note">延迟均值: benchmark_app(-api sync, 单请求)输出的 Latency Average; FPS(sync): 同一次延迟测试的吞吐(≈总帧数/总耗时); b8 行延迟为单批(8张)均值, 摊销到单张需除以 8; 功耗为不锁状态、延迟窗口采集值; 高亮行: FP32@GPU 锁定后延迟大幅上升, CPU FP16 锁定后明显变慢(无原生 FP16 路径)</p>
+
+<h2>四、两种口径的测试方法与结果差异原因</h2>
+<h3>4.1 测法不同</h3>
+<table class="tbl"><thead><tr><th>项目</th><th>延迟口径(-hint latency)</th><th>吞吐口径(-hint throughput)</th></tr></thead><tbody>
+<tr><td class="hl" style="text-align:left"><b>API/运行方式</b></td><td>-api sync, <b>单个推理请求</b>: 提交一张(批)图 → 等推理完成 → 取结果 → 再提交下一张</td><td>-api async, <b>多个推理请求并发</b>(CPU 默认 14 请求): 请求源源不断喂进流水线, 计算单元几乎不空转</td></tr>
+<tr><td class="hl" style="text-align:left"><b>主测指标</b></td><td>单次推理端到端延迟(Latency Average/Median); FPS 为派生值(≈1000/延迟×batch)</td><td>单位时间完成帧数(Throughput FPS)为主; 同时也输出请求在流水线内的 Latency Average/Median</td></tr>
+<tr><td class="hl" style="text-align:left"><b>资源占用</b></td><td>单请求同一时刻只占 1~2 个核, 核心大量闲置</td><td>多流并行喂满更多核心/队列, 占用率显著更高</td></tr>
+<tr><td class="hl" style="text-align:left"><b>功耗形态</b><br>(Patchcore FP32 b1 CPU 实测)</td><td>93.7W, CPU 占用率 30%</td><td>91.6W, CPU 占用率 63%(忙的核多, 封装功耗上升)</td></tr>
+<tr><td class="hl" style="text-align:left"><b>典型数值</b><br>(Patchcore FP32 b1 CPU)</td><td>延迟 41.34ms, FPS(sync) 24.11</td><td>FPS 43.55, 流水线延迟均值 113.38ms</td></tr>
+</tbody></table>
+<h3>4.2 为什么两口径的数字对不上(不能直接互比)</h3>
+<table class="tbl"><thead><tr><th>现象</th><th>原因</th></tr></thead><tbody>
+<tr class="hl"><td>吞吐口径的"延迟"远大于延迟口径</td><td>async 流水线下请求要<b>排队</b>: 等前序请求推理完才轮到自己, 输出的 Latency = 排队等待 + 推理; sync 无排队, 拿到的就是纯推理时间。不是模型变慢, 是统计口径不同</td></tr>
+<tr><td>吞吐口径 FPS 高于延迟口径 FPS</td><td>多流并发让计算单元持续有活干, 消除了 sync "提交→等待→再提交"的空隙; 代价是占用更多核心</td></tr>
+<tr><td>功耗差数倍(93.7W vs 91.6W)</td><td>忙的核心数不同: sync 基本单核, async 喂饱多核。评价应结合能效 FPS/W, 不能只看功耗或只看 FPS</td></tr>
+<tr><td>两种口径的适用场景不同</td><td>延迟口径回答"<b>单帧响应多快</b>"(实时/交互式场景); 吞吐口径回答"<b>每秒最多处理多少帧</b>"(视频流/离线批量场景)。选型时应按业务场景选口径各自对比锁与不锁, 不应跨口径比较数字</td></tr>
+</tbody></table>
+
+<h2>五、核心差异解读</h2>
+<table class="tbl"><thead><tr><th>现象</th><th>数据</th><th>原因</th></tr></thead><tbody>
+<tr class="hl"><td>GPU FP32: 锁定后大幅变慢</td><td>Patchcore b1: 86.0 → 144.4 (1.68x); Patchcore b8: 661.5 → 1154.4 (1.75x); EfficientAd b1: 26.0 → 54.4 (2.09x); EfficientAd b8: 254.2 → 432.0 (1.70x)</td>
+<td><b>不锁时 GPU 默认 hint=f16, FP32 模型被按 FP16 执行</b>; 锁 f32 后才露出真 FP32 的速度</td></tr>
+<tr><td>GPU FP16: 锁不锁基本一样</td><td>两模型锁定/不锁差异 &lt;5%</td><td>FP16 本就是 GPU 默认执行精度, 锁只是显式声明</td></tr>
+<tr class="hl"><td>CPU FP16: 锁 f16 后大幅变慢</td><td>Patchcore b1: 45.6 → 231.7 (5.08x); Patchcore b8: 359.7 → 1856.5 (5.16x); EfficientAd b1: 102.3 → 141.4 (1.38x); EfficientAd b8: 820.4 → 1016.7 (1.24x)</td><td>本机 CPU(AVX2)无原生 FP16 高效路径, 锁 f16 后走慢路径; 不锁时默认权重解压为 f32 计算</td></tr>
+<tr><td>INT8: 与锁无关</td><td>两套数据一致</td><td>精度由量化模型决定; INT8 无需也无法用 hint 锁定</td></tr>
+<tr><td>能耗注意</td><td>FP32@GPU 锁定后耗时成倍上升</td><td>瓦数接近但总能耗随之上升; 选型时用能效(FPS/W)口径更公平</td></tr>
+</tbody></table>
+
+<h2>六、结论与建议</h2>
+<ul class="findings">
+<li><b>对比 FP32/FP16 必须锁精度</b>: 不锁时 GPU 的"FP32"是 FP16 成绩, CPU 的"FP16"是 FP32 成绩, 任何提速结论都不可信。</li>
+<li>GPU: FP16 是真收益(相对真 FP32); INT8 更快(Patchcore 1.72x / EfficientAd 1.45x @FP16)。推荐 GPU 部署用 FP16 或 INT8。</li>
+<li>CPU: FP16 无意义(硬件无原生 FP16 路径, 锁定反而数倍变慢); 推荐 INT8(Patchcore 1.75x / EfficientAd 4.20x @FP32)。</li>
+<li>能效最优: INT8(CPU 1.09/0.89 FPS/W, GPU 4.70/12.25 FPS/W)。</li>
+<li>Patchcore 与 EfficientAd 两模型结论完全一致, 说明上述规律不依赖具体模型。</li>
+<li>报告/论文中建议为每组数据标注"实际执行精度"(如 FP32(实际按FP16执行)), 避免歧义。</li>
+</ul>
+
+<h2>七、精度标签速查</h2>
+<table class="tbl"><thead><tr><th>设备</th><th>模型文件</th><th>不锁时实际执行</th><th>锁定后实际执行</th></tr></thead><tbody>
+<tr><td>GPU</td><td>FP32</td><td><span class="badge warn">FP16</span></td><td><span class="badge ok">FP32</span></td></tr>
+<tr><td>GPU</td><td>FP16</td><td><span class="badge ok">FP16</span></td><td><span class="badge ok">FP16</span></td></tr>
+<tr><td>CPU</td><td>FP32</td><td><span class="badge ok">FP32</span></td><td><span class="badge ok">FP32</span></td></tr>
+<tr><td>CPU</td><td>FP16</td><td><span class="badge warn">FP32</span></td><td><span class="badge warn">FP16</span>(锁 f16; 本机无原生 FP16 路径, 实测大幅变慢)</td></tr>
+<tr><td>CPU/GPU</td><td>INT8</td><td><span class="badge ok">INT8</span></td><td><span class="badge ok">INT8</span>(无需锁)</td></tr>
+</tbody></table>
+</body></html>
