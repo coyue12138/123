@@ -1,0 +1,58 @@
+[skip 1/40] fp32_b1_cpu_c16_latency
+[skip 2/40] fp32_b1_cpu_c16_latency_lock
+[skip 3/40] fp32_b1_cpu_c16_throughput
+[skip 4/40] fp32_b1_cpu_c16_throughput_lock
+[skip 5/40] fp32_b8_cpu_c16_latency
+[skip 6/40] fp32_b8_cpu_c16_latency_lock
+[skip 7/40] fp32_b8_cpu_c16_throughput
+[skip 8/40] fp32_b8_cpu_c16_throughput_lock
+[skip 9/40] fp16_b1_cpu_c16_latency
+[skip 10/40] fp16_b1_cpu_c16_latency_lock
+[skip 11/40] fp16_b1_cpu_c16_throughput
+[skip 12/40] fp16_b1_cpu_c16_throughput_lock
+[skip 13/40] fp16_b8_cpu_c16_latency
+[skip 14/40] fp16_b8_cpu_c16_latency_lock
+[skip 15/40] fp16_b8_cpu_c16_throughput
+[skip 16/40] fp16_b8_cpu_c16_throughput_lock
+[skip 17/40] int8_b1_cpu_c16_latency
+[skip 18/40] int8_b1_cpu_c16_throughput
+[skip 19/40] int8_b8_cpu_c16_latency
+[skip 20/40] int8_b8_cpu_c16_throughput
+[skip 21/40] fp32_b1_cpu_c1_latency
+[skip 22/40] fp32_b1_cpu_c1_latency_lock
+[skip 23/40] fp32_b1_cpu_c1_throughput
+[run 24/40] fp32_b1_cpu_c1_throughput_lock niter=100 start 09:48:43
+[done 24/40] fp32_b1_cpu_c1_throughput_lock lat_avg=3715.59 fps=1.33 power=50.25W(39/41) wall=76.7s
+[run 25/40] fp32_b8_cpu_c1_latency niter=40 start 09:50:04
+[done 25/40] fp32_b8_cpu_c1_latency lat_avg=6054.37 fps=1.32 power=52.84W(124/127) wall=249.5s
+[run 26/40] fp32_b8_cpu_c1_latency_lock niter=40 start 09:54:19
+[done 26/40] fp32_b8_cpu_c1_latency_lock lat_avg=6038.32 fps=1.32 power=53.04W(124/126) wall=248.7s
+[run 27/40] fp32_b8_cpu_c1_throughput niter=40 start 09:58:33
+[done 27/40] fp32_b8_cpu_c1_throughput lat_avg=30614.65 fps=1.30 power=55.29W(126/128) wall=252.7s
+[run 28/40] fp32_b8_cpu_c1_throughput_lock niter=40 start 10:02:50
+[done 28/40] fp32_b8_cpu_c1_throughput_lock lat_avg=30007.53 fps=1.33 power=46.98W(124/126) wall=247.9s
+[run 29/40] fp16_b1_cpu_c1_latency niter=100 start 10:07:03
+[done 29/40] fp16_b1_cpu_c1_latency lat_avg=727.39 fps=1.37 power=44.09W(36/40) wall=74.3s
+[run 30/40] fp16_b1_cpu_c1_latency_lock niter=100 start 10:08:23
+[done 30/40] fp16_b1_cpu_c1_latency_lock lat_avg=1078.78 fps=0.93 power=46.82W(54/57) wall=109.8s
+[run 31/40] fp16_b1_cpu_c1_throughput niter=100 start 10:10:17
+[done 31/40] fp16_b1_cpu_c1_throughput lat_avg=3654.57 fps=1.36 power=43.21W(37/40) wall=75.1s
+[run 32/40] fp16_b1_cpu_c1_throughput_lock niter=100 start 10:11:38
+[done 32/40] fp16_b1_cpu_c1_throughput_lock lat_avg=5299.58 fps=0.94 power=40.32W(53/57) wall=108.2s
+[run 33/40] fp16_b8_cpu_c1_latency niter=40 start 10:13:31
+[done 33/40] fp16_b8_cpu_c1_latency lat_avg=5932.84 fps=1.35 power=47.84W(121/124) wall=244.3s
+[run 34/40] fp16_b8_cpu_c1_latency_lock niter=40 start 10:17:40
+[done 34/40] fp16_b8_cpu_c1_latency_lock lat_avg=8523.10 fps=0.94 power=41.38W(174/177) wall=350.5s
+[run 35/40] fp16_b8_cpu_c1_throughput niter=40 start 10:23:36
+[done 35/40] fp16_b8_cpu_c1_throughput lat_avg=29826.39 fps=1.34 power=46.48W(122/125) wall=246.3s
+[run 36/40] fp16_b8_cpu_c1_throughput_lock niter=40 start 10:27:47
+[done 36/40] fp16_b8_cpu_c1_throughput_lock lat_avg=43238.94 fps=0.92 power=41.16W(176/179) wall=356.2s
+[run 37/40] int8_b1_cpu_c1_latency niter=100 start 10:33:48
+[done 37/40] int8_b1_cpu_c1_latency lat_avg=225.48 fps=4.42 power=45.23W(12/15) wall=24.0s
+[run 38/40] int8_b1_cpu_c1_throughput niter=100 start 10:34:17
+[done 38/40] int8_b1_cpu_c1_throughput lat_avg=1123.26 fps=4.42 power=43.73W(12/15) wall=24.2s
+[run 39/40] int8_b8_cpu_c1_latency niter=100 start 10:34:47
+[done 39/40] int8_b8_cpu_c1_latency lat_avg=1836.66 fps=4.34 power=42.48W(94/96) wall=187.4s
+[run 40/40] int8_b8_cpu_c1_throughput niter=100 start 10:37:59
+[done 40/40] int8_b8_cpu_c1_throughput lat_avg=9193.26 fps=4.34 power=43.01W(92/96) wall=187.7s
+ALL DONE
