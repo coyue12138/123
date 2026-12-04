@@ -1,0 +1,121 @@
+﻿**********************
+Windows PowerShell 脚本开始
+开始时间: 20261204154139
+用户名: DESKTOP-E3KKHS0\root
+RunAs 用户: DESKTOP-E3KKHS0\root
+配置名称: 
+计算机: DESKTOP-E3KKHS0 (Microsoft Windows NT 10.0.26300.0)
+主机应用程序: powershell -NoProfile -ExecutionPolicy Bypass -File D:\project\Pythonproject\anomalib\fix_core\run_fix_core.ps1
+进程 ID: 25652
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+resumed_skip Patchcore_fp32_b1_cpu_c1_latency
+resumed_skip Patchcore_fp32_b1_cpu_c1_throughput
+resumed_skip Patchcore_fp16_b1_cpu_c1_latency
+resumed_skip Patchcore_fp16_b1_cpu_c1_throughput
+resumed_skip Patchcore_int8_b1_cpu_c1_latency
+resumed_skip Patchcore_int8_b1_cpu_c1_throughput
+resumed_skip EfficientAd_fp32_b1_cpu_c1_latency
+resumed_skip EfficientAd_fp32_b1_cpu_c1_throughput
+resumed_skip EfficientAd_fp16_b1_cpu_c1_latency
+resumed_skip EfficientAd_fp16_b1_cpu_c1_throughput
+resumed_skip EfficientAd_int8_b1_cpu_c1_latency
+resumed_skip EfficientAd_int8_b1_cpu_c1_throughput
+resumed_skip Patchcore_fp32_b8_cpu_c1_latency
+resumed_skip Patchcore_fp32_b8_cpu_c1_throughput
+resumed_skip Patchcore_fp16_b8_cpu_c1_latency
+resumed_skip Patchcore_fp16_b8_cpu_c1_throughput
+resumed_skip Patchcore_int8_b8_cpu_c1_latency
+resumed_skip Patchcore_int8_b8_cpu_c1_throughput
+resumed_skip EfficientAd_fp32_b8_cpu_c1_latency
+resumed_skip EfficientAd_fp32_b8_cpu_c1_throughput
+resumed_skip EfficientAd_fp16_b8_cpu_c1_latency
+resumed_skip EfficientAd_fp16_b8_cpu_c1_throughput
+resumed_skip EfficientAd_int8_b8_cpu_c1_latency
+resumed_skip EfficientAd_int8_b8_cpu_c1_throughput
+resumed_skip Patchcore_fp32_b1_cpu_c16_latency
+resumed_skip Patchcore_fp32_b1_cpu_c16_throughput
+resumed_skip Patchcore_fp16_b1_cpu_c16_latency
+resumed_skip Patchcore_fp16_b1_cpu_c16_throughput
+resumed_skip Patchcore_int8_b1_cpu_c16_latency
+resumed_skip Patchcore_int8_b1_cpu_c16_throughput
+resumed_skip EfficientAd_fp32_b1_cpu_c16_latency
+resumed_skip EfficientAd_fp32_b1_cpu_c16_throughput
+resumed_skip EfficientAd_fp16_b1_cpu_c16_latency
+resumed_skip EfficientAd_fp16_b1_cpu_c16_throughput
+resumed_skip EfficientAd_int8_b1_cpu_c16_latency
+resumed_skip EfficientAd_int8_b1_cpu_c16_throughput
+resumed_skip Patchcore_fp32_b8_cpu_c16_latency
+resumed_skip Patchcore_fp32_b8_cpu_c16_throughput
+resumed_skip Patchcore_fp16_b8_cpu_c16_latency
+resumed_skip Patchcore_fp16_b8_cpu_c16_throughput
+resumed_skip Patchcore_int8_b8_cpu_c16_latency
+resumed_skip Patchcore_int8_b8_cpu_c16_throughput
+resumed_skip EfficientAd_fp32_b8_cpu_c16_latency
+resumed_skip EfficientAd_fp32_b8_cpu_c16_throughput
+resumed_skip EfficientAd_fp16_b8_cpu_c16_latency
+resumed_skip EfficientAd_fp16_b8_cpu_c16_throughput
+resumed_skip EfficientAd_int8_b8_cpu_c16_latency
+resumed_skip EfficientAd_int8_b8_cpu_c16_throughput
+[49/96] Patchcore_fp32_b1_cpu_c1_latency -> done (affinity=1)
+[50/96] Patchcore_fp32_b1_cpu_c1_throughput -> done (affinity=1)
+[51/96] Patchcore_fp16_b1_cpu_c1_latency -> done (affinity=1)
+[52/96] Patchcore_fp16_b1_cpu_c1_throughput -> done (affinity=1)
+[53/96] Patchcore_int8_b1_cpu_c1_latency -> done (affinity=1)
+[54/96] Patchcore_int8_b1_cpu_c1_throughput -> done (affinity=1)
+[55/96] EfficientAd_fp32_b1_cpu_c1_latency -> done (affinity=1)
+[56/96] EfficientAd_fp32_b1_cpu_c1_throughput -> done (affinity=1)
+[57/96] EfficientAd_fp16_b1_cpu_c1_latency -> done (affinity=1)
+[58/96] EfficientAd_fp16_b1_cpu_c1_throughput -> done (affinity=1)
+[59/96] EfficientAd_int8_b1_cpu_c1_latency -> done (affinity=1)
+[60/96] EfficientAd_int8_b1_cpu_c1_throughput -> done (affinity=1)
+[61/96] Patchcore_fp32_b8_cpu_c1_latency -> done (affinity=1)
+[62/96] Patchcore_fp32_b8_cpu_c1_throughput -> done (affinity=1)
+[63/96] Patchcore_fp16_b8_cpu_c1_latency -> done (affinity=1)
+[64/96] Patchcore_fp16_b8_cpu_c1_throughput -> done (affinity=1)
+[65/96] Patchcore_int8_b8_cpu_c1_latency -> done (affinity=1)
+[66/96] Patchcore_int8_b8_cpu_c1_throughput -> done (affinity=1)
+[67/96] EfficientAd_fp32_b8_cpu_c1_latency -> done (affinity=1)
+[68/96] EfficientAd_fp32_b8_cpu_c1_throughput -> done (affinity=1)
+[69/96] EfficientAd_fp16_b8_cpu_c1_latency -> done (affinity=1)
+[70/96] EfficientAd_fp16_b8_cpu_c1_throughput -> done (affinity=1)
+[71/96] EfficientAd_int8_b8_cpu_c1_latency -> done (affinity=1)
+[72/96] EfficientAd_int8_b8_cpu_c1_throughput -> done (affinity=1)
+[73/96] Patchcore_fp32_b1_cpu_c16_latency -> done (affinity=65535)
+[74/96] Patchcore_fp32_b1_cpu_c16_throughput -> done (affinity=65535)
+[75/96] Patchcore_fp16_b1_cpu_c16_latency -> done (affinity=65535)
+[76/96] Patchcore_fp16_b1_cpu_c16_throughput -> done (affinity=65535)
+[77/96] Patchcore_int8_b1_cpu_c16_latency -> done (affinity=65535)
+[78/96] Patchcore_int8_b1_cpu_c16_throughput -> done (affinity=65535)
+[79/96] EfficientAd_fp32_b1_cpu_c16_latency -> done (affinity=65535)
+[80/96] EfficientAd_fp32_b1_cpu_c16_throughput -> done (affinity=65535)
+[81/96] EfficientAd_fp16_b1_cpu_c16_latency -> done (affinity=65535)
+[82/96] EfficientAd_fp16_b1_cpu_c16_throughput -> done (affinity=65535)
+[83/96] EfficientAd_int8_b1_cpu_c16_latency -> done (affinity=65535)
+[84/96] EfficientAd_int8_b1_cpu_c16_throughput -> done (affinity=65535)
+[85/96] Patchcore_fp32_b8_cpu_c16_latency -> done (affinity=65535)
+[86/96] Patchcore_fp32_b8_cpu_c16_throughput -> done (affinity=65535)
+[87/96] Patchcore_fp16_b8_cpu_c16_latency -> done (affinity=65535)
+[88/96] Patchcore_fp16_b8_cpu_c16_throughput -> done (affinity=65535)
+[89/96] Patchcore_int8_b8_cpu_c16_latency -> done (affinity=65535)
+[90/96] Patchcore_int8_b8_cpu_c16_throughput -> done (affinity=65535)
+[91/96] EfficientAd_fp32_b8_cpu_c16_latency -> done (affinity=65535)
+[92/96] EfficientAd_fp32_b8_cpu_c16_throughput -> done (affinity=65535)
+[93/96] EfficientAd_fp16_b8_cpu_c16_latency -> done (affinity=65535)
+[94/96] EfficientAd_fp16_b8_cpu_c16_throughput -> done (affinity=65535)
+[95/96] EfficientAd_int8_b8_cpu_c16_latency -> done (affinity=65535)
+[96/96] EfficientAd_int8_b8_cpu_c16_throughput -> done (affinity=65535)
+
+PS>$global:?
+True
+**********************
+Windows PowerShell 脚本结束
+结束时间: 20261204161912
+**********************

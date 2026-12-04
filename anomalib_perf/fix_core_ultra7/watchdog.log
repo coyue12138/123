@@ -1,0 +1,12 @@
+﻿2026-12-03 21:48:02  watchdog started, waiting for yolov10 (run_corelimit.py) to finish
+2026-12-04 09:47:38  yolov10 finished (no run_corelimit/lhm_power/benchmark_app process)
+2026-12-04 09:47:38  LHM online, launching anomalib benchmark
+2026-12-04 09:47:38  run_fix_core.ps1 launched (96 runs)
+2026-12-04 10:41:25  watchdog started, waiting for yolov10 (run_corelimit.py) to finish
+2026-12-04 10:41:25  yolov10 finished (no run_corelimit/lhm_power/benchmark_app process)
+2026-12-04 10:41:25  LHM online, launching anomalib benchmark
+2026-12-04 10:41:25  run_fix_core.ps1 launched (96 runs)
+2026-12-04 10:43:37  watchdog started, waiting for yolov10 (run_corelimit.py) to finish
+2026-12-04 10:44:38  yolov10 finished (no run_corelimit/lhm_power/benchmark_app process)
+2026-12-04 10:44:38  LHM online, launching anomalib benchmark
+2026-12-04 10:44:38  run_fix_core.ps1 launched (96 runs)

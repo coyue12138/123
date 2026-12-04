@@ -1,0 +1,16 @@
+cfg,dur_s
+Patchcore_int8_b1_c16_throughput,3.051
+EfficientAd_int8_b1_c16_throughput,3.5125
+Patchcore_fp32_b1_c16_throughput,4.2235
+Patchcore_int8_b1_c16_latency,4.3045
+EfficientAd_int8_b1_c16_latency,5.2245
+Patchcore_fp32_b1_c16_latency,7.253500000000001
+EfficientAd_fp32_b1_c16_throughput,7.3575
+Patchcore_fp16_b1_c16_throughput,8.1865
+EfficientAd_fp16_b1_c16_throughput,8.24
+Patchcore_int8_b1_c1_latency,9.563
+Patchcore_int8_b1_c1_throughput,9.7065
+Patchcore_int8_b8_c16_throughput,11.767
+EfficientAd_fp32_b1_c16_latency,12.693
+EfficientAd_int8_b1_c1_latency,13.5485
+EfficientAd_int8_b1_c1_throughput,14.564499999999999
