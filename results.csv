@@ -1,0 +1,17 @@
+name,precision,batch,cores,hint,lock,niter,duration_ms,lat_avg,lat_med,fps,power_w,power_total,power_active,wall_s
+fp32_b1_npu_latency,FP32,1,npu,latency,nolock,100,3940.97,38.08,37.79,25.37,34.27,7,6,8.5
+fp32_b1_npu_throughput,FP32,1,npu,throughput,nolock,100,4024.60,158.62,149.39,24.85,39.08,7,6,8.0
+fp16_b1_npu_latency,FP16,1,npu,latency,nolock,100,3972.82,38.27,37.88,25.17,37.85,7,6,7.8
+fp16_b1_npu_throughput,FP16,1,npu,throughput,nolock,100,3932.67,154.91,151.77,25.43,53.41,7,7,8.2
+int8_b1_npu_latency,INT8,1,npu,latency,nolock,100,5975.57,58.39,57.79,16.73,48.51,8,8,10.6
+int8_b1_npu_throughput,INT8,1,npu,throughput,nolock,100,5584.48,219.95,222.14,17.91,50.14,8,8,10.5
+efficientad_fp32_b1_npu_latency,FP32,1,npu,latency,nolock,100,2285.86,22.73,22.27,43.75,30.8,5,3,3.4
+efficientad_fp32_b1_npu_throughput,FP32,1,npu,throughput,nolock,100,2244.41,88.36,87.58,44.56,29.28,6,4,5.4
+efficientad_fp16_b1_npu_latency,FP16,1,npu,latency,nolock,100,2320.80,23.01,22.71,43.09,26.04,6,5,5.3
+efficientad_fp16_b1_npu_throughput,FP16,1,npu,throughput,nolock,100,2239.90,88.18,87.59,44.64,24.07,6,4,5.2
+efficientad_int8_b1_npu_latency,INT8,1,npu,latency,nolock,100,1245.27,12.32,11.89,80.30,31.77,5,3,3.7
+efficientad_int8_b1_npu_throughput,INT8,1,npu,throughput,nolock,100,1260.72,49.60,48.19,79.32,34.5,5,4,3.8
+patchcore_fp32_b1_npu_latency,FP32,1,npu,latency,nolock,100,6113.75,60.99,60.82,16.36,30.68,7,5,7.3
+patchcore_fp32_b1_npu_throughput,FP32,1,npu,throughput,nolock,100,6073.22,239.19,241.47,16.47,35.88,8,6,10.0
+patchcore_fp16_b1_npu_latency,FP16,1,npu,latency,nolock,100,6226.67,62.07,61.15,16.06,45.11,8,8,9.6
+patchcore_fp16_b1_npu_throughput,FP16,1,npu,throughput,nolock,100,6161.79,242.64,243.80,16.23,38.89,8,8,9.4
