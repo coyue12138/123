@@ -15,3 +15,11 @@ patchcore_fp32_b1_npu_latency,FP32,1,npu,latency,nolock,100,6113.75,60.99,60.82,
 patchcore_fp32_b1_npu_throughput,FP32,1,npu,throughput,nolock,100,6073.22,239.19,241.47,16.47,35.88,8,6,10.0
 patchcore_fp16_b1_npu_latency,FP16,1,npu,latency,nolock,100,6226.67,62.07,61.15,16.06,45.11,8,8,9.6
 patchcore_fp16_b1_npu_throughput,FP16,1,npu,throughput,nolock,100,6161.79,242.64,243.80,16.23,38.89,8,8,9.4
+patchcore_int8_b1_npu_latency,INT8,1,npu,latency,nolock,100,4701.59,46.83,46.46,21.27,40.33,7,6,7.2
+patchcore_int8_b1_npu_throughput,INT8,1,npu,throughput,nolock,100,4698.58,185.07,183.20,21.28,37.22,6,4,7.2
+fp32_b8_npu_latency,FP32,8,npu,latency,nolock,100,112053.65,1111.56,1110.71,7.14,28.9,60,54,114.5
+fp32_b8_npu_throughput,FP32,8,npu,throughput,nolock,100,128221.71,5055.18,5109.62,6.24,34.0,79,78,152.4
+fp16_b8_npu_latency,FP16,8,npu,latency,nolock,100,113944.55,1131.96,1130.85,7.02,33.53,71,71,138.2
+fp16_b8_npu_throughput,FP16,8,npu,throughput,nolock,100,110545.84,4355.46,4407.69,7.24,30.67,70,45,134.4
+int8_b8_npu_latency,INT8,8,npu,latency,nolock,100,147190.86,1464.46,1463.74,5.44,29.52,87,53,170.1
+int8_b8_npu_throughput,INT8,8,npu,throughput,nolock,100,146025.37,5753.31,5833.14,5.48,26.64,87,55,168.8
