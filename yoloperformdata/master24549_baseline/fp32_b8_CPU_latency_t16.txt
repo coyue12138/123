@@ -1,0 +1,76 @@
+[Step 1/11] Parsing and validating input arguments
+[ INFO ] Parsing input parameters
+[Step 2/11] Loading OpenVINO Runtime
+[ INFO ] OpenVINO:
+[ INFO ] Build ................................. 2027.0.0-24549-16151121f1c
+[ INFO ] 
+[ INFO ] Device info:
+[ INFO ] CPU
+[ INFO ] Build ................................. 2027.0.0-24549-16151121f1c
+[ INFO ] 
+[ INFO ] 
+[Step 3/11] Setting device configuration
+[Step 4/11] Reading model files
+[ INFO ] Loading model files
+[ INFO ] Read model took 15.80 ms
+[ INFO ] Original model I/O parameters:
+[ INFO ] Model inputs:
+[ INFO ]     images (node: images) : f32 / [...] / [8,3,640,640]
+[ INFO ] Model outputs:
+[ INFO ]     output0 (node: output0) : f32 / [...] / [8,84,8400]
+[Step 5/11] Resizing model to match image sizes and given batch
+[ INFO ] Model batch size: 8
+[Step 6/11] Configuring input of the model
+[ INFO ] Model inputs:
+[ INFO ]     images (node: images) : u8 / [N,C,H,W] / [8,3,640,640]
+[ INFO ] Model outputs:
+[ INFO ]     output0 (node: output0) : f32 / [...] / [8,84,8400]
+[Step 7/11] Loading the model to the device
+[ INFO ] Compile model took 254.25 ms
+[Step 8/11] Querying optimal runtime parameters
+[ INFO ] Model:
+[ INFO ]   NETWORK_NAME: onnx_Frontend_IR
+[ INFO ]   OPTIMAL_NUMBER_OF_INFER_REQUESTS: 1
+[ INFO ]   NUM_STREAMS: 1
+[ INFO ]   INFERENCE_NUM_THREADS: 16
+[ INFO ]   PERF_COUNT: NO
+[ INFO ]   INFERENCE_PRECISION_HINT: <Type: 'float32'>
+[ INFO ]   PERFORMANCE_HINT: LATENCY
+[ INFO ]   EXECUTION_MODE_HINT: ExecutionMode.PERFORMANCE
+[ INFO ]   PERFORMANCE_HINT_NUM_REQUESTS: 0
+[ INFO ]   ENABLE_CPU_PINNING: False
+[ INFO ]   ENABLE_CPU_RESERVATION: False
+[ INFO ]   SCHEDULING_CORE_TYPE: SchedulingCoreType.ANY_CORE
+[ INFO ]   MODEL_DISTRIBUTION_POLICY: set()
+[ INFO ]   ENABLE_HYPER_THREADING: False
+[ INFO ]   EXECUTION_DEVICES: ['CPU']
+[ INFO ]   CPU_DENORMALS_OPTIMIZATION: False
+[ INFO ]   LOG_LEVEL: Level.NO
+[ INFO ]   CPU_SPARSE_WEIGHTS_DECOMPRESSION_RATE: 1.0
+[ INFO ]   CPU_MULTI_APP_THREAD_SYNC_EXECUTION: False
+[ INFO ]   ENABLE_TENSOR_PARALLEL: False
+[ INFO ]   TBB_PARTITIONER: TbbPartitioner.STATIC
+[ INFO ]   DYNAMIC_QUANTIZATION_GROUP_SIZE: 32
+[ INFO ]   ACTIVATIONS_SCALE_FACTOR: -1.0
+[ INFO ]   KV_CACHE_PRECISION: <Type: 'uint8_t'>
+[ INFO ]   KEY_CACHE_PRECISION: <Type: 'uint8_t'>
+[ INFO ]   VALUE_CACHE_PRECISION: <Type: 'uint8_t'>
+[ INFO ]   KEY_CACHE_GROUP_SIZE: 0
+[ INFO ]   VALUE_CACHE_GROUP_SIZE: 0
+[ INFO ]   RUNTIME_REQUIREMENTS: meta=1.0;ov=2027.0.0;isa=Intel AVX2 with Intel DL Boost, float16 and bfloat16 support
+[Step 9/11] Creating infer requests and preparing input tensors
+[ WARNING ] No input files were given for input 'images'!. This input will be filled with random values!
+[ INFO ] Fill input 'images' with random values 
+[Step 10/11] Measuring performance (Start inference synchronously, limits: 100 iterations)
+[ INFO ] Benchmarking in inference only mode (inputs filling are not included in measurement loop).
+[ INFO ] First inference took 940.74 ms
+[Step 11/11] Dumping statistics report
+[ INFO ] Execution Devices:['CPU']
+[ INFO ] Count:            100 iterations
+[ INFO ] Duration:         97927.14 ms
+[ INFO ] Latency:
+[ INFO ]    Median:        971.58 ms
+[ INFO ]    Average:       971.58 ms
+[ INFO ]    Min:           960.51 ms
+[ INFO ]    Max:           984.09 ms
+[ INFO ] Throughput:   8.17 FPS

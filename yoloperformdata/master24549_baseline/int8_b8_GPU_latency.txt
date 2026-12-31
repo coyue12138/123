@@ -1,0 +1,74 @@
+[Step 1/11] Parsing and validating input arguments
+[ INFO ] Parsing input parameters
+[Step 2/11] Loading OpenVINO Runtime
+[ INFO ] OpenVINO:
+[ INFO ] Build ................................. 2027.0.0-24549-16151121f1c
+[ INFO ] 
+[ INFO ] Device info:
+[ INFO ] GPU
+[ INFO ] Build ................................. 2027.0.0-24549-16151121f1c
+[ INFO ] 
+[ INFO ] 
+[Step 3/11] Setting device configuration
+[Step 4/11] Reading model files
+[ INFO ] Loading model files
+[ INFO ] Read model took 33.31 ms
+[ INFO ] Original model I/O parameters:
+[ INFO ] Model inputs:
+[ INFO ]     x.1 (node: x.1) : f32 / [...] / [8,3,640,640]
+[ INFO ] Model outputs:
+[ INFO ]     ***NO_NAME*** (node: __module.model.23/aten::cat/Concat_3) : f32 / [...] / [8,84,8400]
+[Step 5/11] Resizing model to match image sizes and given batch
+[ INFO ] Model batch size: 8
+[Step 6/11] Configuring input of the model
+[ INFO ] Model inputs:
+[ INFO ]     x.1 (node: x.1) : u8 / [N,C,H,W] / [8,3,640,640]
+[ INFO ] Model outputs:
+[ INFO ]     ***NO_NAME*** (node: __module.model.23/aten::cat/Concat_3) : f32 / [...] / [8,84,8400]
+[Step 7/11] Loading the model to the device
+[ INFO ] Compile model took 1246.89 ms
+[Step 8/11] Querying optimal runtime parameters
+[ INFO ] Model:
+[ INFO ]   NETWORK_NAME: Model0
+[ INFO ]   OPTIMAL_NUMBER_OF_INFER_REQUESTS: 1
+[ INFO ]   PERF_COUNT: False
+[ INFO ]   ENABLE_CPU_PINNING: False
+[ INFO ]   ENABLE_CPU_RESERVATION: False
+[ INFO ]   MODEL_PRIORITY: Priority.MEDIUM
+[ INFO ]   GPU_HOST_TASK_PRIORITY: Priority.MEDIUM
+[ INFO ]   GPU_QUEUE_PRIORITY: Priority.MEDIUM
+[ INFO ]   GPU_ENABLE_LARGE_ALLOCATIONS: False
+[ INFO ]   GPU_QUEUE_THROTTLE: Priority.MEDIUM
+[ INFO ]   GPU_ENABLE_LOOP_UNROLLING: True
+[ INFO ]   GPU_DISABLE_WINOGRAD_CONVOLUTION: False
+[ INFO ]   CACHE_DIR: 
+[ INFO ]   CACHE_MODE: CacheMode.OPTIMIZE_SPEED
+[ INFO ]   PERFORMANCE_HINT: PerformanceMode.LATENCY
+[ INFO ]   EXECUTION_MODE_HINT: ExecutionMode.PERFORMANCE
+[ INFO ]   COMPILATION_NUM_THREADS: 20
+[ INFO ]   NUM_STREAMS: 1
+[ INFO ]   PERFORMANCE_HINT_NUM_REQUESTS: 0
+[ INFO ]   INFERENCE_PRECISION_HINT: <Type: 'float16'>
+[ INFO ]   DYNAMIC_QUANTIZATION_GROUP_SIZE: 32
+[ INFO ]   ACTIVATIONS_SCALE_FACTOR: -1.0
+[ INFO ]   KV_CACHE_PRECISION: <Type: 'int8_t'>
+[ INFO ]   OFFLOAD_RATIO: 0
+[ INFO ]   DEVICE_ID: 0
+[ INFO ]   EXECUTION_DEVICES: ['GPU.0']
+[ INFO ]   RUNTIME_REQUIREMENTS: meta=1.1;ov=2027.0.0;desc=[rt=OCL;driver=32.0.101.8724;ip=12.70.4;eus=64]
+[Step 9/11] Creating infer requests and preparing input tensors
+[ WARNING ] No input files were given for input 'x.1'!. This input will be filled with random values!
+[ INFO ] Fill input 'x.1' with random values 
+[Step 10/11] Measuring performance (Start inference synchronously, limits: 100 iterations)
+[ INFO ] Benchmarking in inference only mode (inputs filling are not included in measurement loop).
+[ INFO ] First inference took 243.20 ms
+[Step 11/11] Dumping statistics report
+[ INFO ] Execution Devices:['GPU.0']
+[ INFO ] Count:            100 iterations
+[ INFO ] Duration:         23899.32 ms
+[ INFO ] Latency:
+[ INFO ]    Median:        231.76 ms
+[ INFO ]    Average:       231.83 ms
+[ INFO ]    Min:           221.74 ms
+[ INFO ]    Max:           242.80 ms
+[ INFO ] Throughput:   33.47 FPS

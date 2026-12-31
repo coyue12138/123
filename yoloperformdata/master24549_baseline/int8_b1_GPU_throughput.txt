@@ -1,0 +1,52 @@
+[Step 1/11] Parsing and validating input arguments
+[ INFO ] Parsing input parameters
+[Step 2/11] Loading OpenVINO Runtime
+[ INFO ] OpenVINO:
+[ INFO ] Build ................................. 2027.0.0-24549-16151121f1c
+[ INFO ] 
+[ INFO ] Device info:
+[ INFO ] GPU
+[ INFO ] Build ................................. 2027.0.0-24549-16151121f1c
+[ INFO ] 
+[ INFO ] 
+[Step 3/11] Setting device configuration
+[Step 4/11] Reading model files
+[ INFO ] Loading model files
+[ INFO ] Read model took 31.78 ms
+[ INFO ] Original model I/O parameters:
+[ INFO ] Model inputs:
+[ INFO ]     x.1 (node: x.1) : f32 / [...] / [1,3,640,640]
+[ INFO ] Model outputs:
+[ INFO ]     ***NO_NAME*** (node: __module.model.23/aten::cat/Concat_3) : f32 / [...] / [1,84,8400]
+[Step 5/11] Resizing model to match image sizes and given batch
+[ INFO ] Model batch size: 1
+[Step 6/11] Configuring input of the model
+[ INFO ] Model inputs:
+[ INFO ]     x.1 (node: x.1) : u8 / [N,C,H,W] / [1,3,640,640]
+[ INFO ] Model outputs:
+[ INFO ]     ***NO_NAME*** (node: __module.model.23/aten::cat/Concat_3) : f32 / [...] / [1,84,8400]
+[Step 7/11] Loading the model to the device
+[ INFO ] Compile model took 3862.30 ms
+[Step 8/11] Querying optimal runtime parameters
+[ INFO ] Model:
+[ INFO ]   OPTIMAL_NUMBER_OF_INFER_REQUESTS: 32
+[ INFO ]   NETWORK_NAME: Model0
+[ INFO ]   EXECUTION_DEVICES: ['GPU.0']
+[ INFO ]   AUTO_BATCH_TIMEOUT: 1000
+[Step 9/11] Creating infer requests and preparing input tensors
+[ WARNING ] No input files were given for input 'x.1'!. This input will be filled with random values!
+[ INFO ] Fill input 'x.1' with random values 
+[ WARNING ] Number of iterations was aligned by request number from 100 to 128 using number of requests 32
+[Step 10/11] Measuring performance (Start inference asynchronously, 32 inference requests, limits: 128 iterations)
+[ INFO ] Benchmarking in inference only mode (inputs filling are not included in measurement loop).
+[ INFO ] First inference took 1021.77 ms
+[Step 11/11] Dumping statistics report
+[ INFO ] Execution Devices:['GPU.0']
+[ INFO ] Count:            128 iterations
+[ INFO ] Duration:         3702.64 ms
+[ INFO ] Latency:
+[ INFO ]    Median:        916.87 ms
+[ INFO ]    Average:       839.48 ms
+[ INFO ]    Min:           476.29 ms
+[ INFO ]    Max:           938.82 ms
+[ INFO ] Throughput:   34.57 FPS
